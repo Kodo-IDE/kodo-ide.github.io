@@ -1,53 +1,98 @@
+<!--Licensed under the GNU GPL-v3.0-->
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kodo | Lightweight IDE</title>
-  <link rel="icon" href="https://raw.githubusercontent.com/Kodo-IDE/Kodo/main/kodo_logo.png" type="image/png" />
+  <meta name="description" content="Kodo is a fast, lightweight FOSS code editor for Windows and Linux, with a split editor, native Git, a built-in terminal, language intelligence, and extensions." />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Kodo" />
+  <meta property="og:title" content="Kodo | Lightweight IDE" />
+  <meta property="og:description" content="Kodo is a fast, lightweight FOSS code editor for Windows and Linux, with a split editor, native Git, a built-in terminal, language intelligence, and extensions." />
+  <meta property="og:url" content="https://kodo-ide.github.io/" />
+  <meta property="og:image" content="https://kodo-ide.github.io/assets/screenshots/editor.png" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Kodo | Lightweight IDE" />
+  <meta name="twitter:description" content="Kodo is a fast, lightweight FOSS code editor for Windows and Linux, with a split editor, native Git, a built-in terminal, language intelligence, and extensions." />
+  <meta name="twitter:image" content="https://kodo-ide.github.io/assets/screenshots/editor.png" />
+
+  <link rel="icon" href="kodo-logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
 
   :root {
-    /* ===== Color System ===== */
-
     --window-bg: #1E1E1E;
     --topbar-bg: #181818;
+    --sidebar-bg: #181818;
     --card-bg: #252526;
+    --button-bg: #252526;
     --button-hover: #313437;
     --border: #2B2B2B;
 
+    --dialog-surface: #1A1A1A;
+    --dialog-border: #3A3A3A;
+    --dialog-badge: #2B2B2B;
+    --depth-base: #0B0A0F;
+    --depth-accent: #3E0073;
+
     --text: #F4F4F4;
     --muted: #A0A0A0;
+    --link: #5BA3D9;
+    --link-active: #C8E6FF;
 
     --accent: #8C00FF;
-    --accent2: #6b00c4;
+    --accent-dark: #1A0545;
+    --accent-light: #F0C4FF;
     --accent-foreground: #FFFFFF;
 
-    --destructive: #C4302B;
+    --danger: #E5484D;
     --warning: #FFA040;
-    --warning-bg: #2D1F00;
-    --link: #5BA3D9;
-    --error-mono: #CE9178;
+    --success: #2EA043;
+    --info: #3794FF;
 
-    /* ===== Corner Radius Vocabulary ===== */
+    --token-key: #9CDCFE;
+    --token-string: #CE9178;
+    --token-keyword: #C586C0;
+    --token-type: #4EC9B0;
+    --token-comment: #6A9955;
+    --token-number: #B5CEA8;
 
-    --r-12: 12px;
-    --r-10: 10px;
-    --r-8: 8px;
-    --r-6: 6px;
+    --r-control: 8px;
+    --r-compact: 6px;
+    --r-card: 12px;
+    --r-hero: 16px;
+    --r-hover: 3px;
     --r-pill: 999px;
-    --r-2: 2px;
+    --r-pill-accent: 2px;
 
-    /* ===== Typography ===== */
+    --h-mini: 24px;
+    --h-small: 28px;
+    --h-control: 30px;
+    --h-large: 36px;
+    --h-xlarge: 44px;
 
-    --font-ui: 'Inter', sans-serif;
-    --font-mono: 'Cascadia Code', 'Cascadia Mono', Consolas, monospace;
-    --font-symbol: 'Segoe UI Symbol', 'Segoe UI Emoji', 'Noto Sans Symbols', sans-serif;
+    --font-ui: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    --font-mono: 'Cascadia Code', Consolas, Menlo, 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', monospace;
+
+    --topbar-h: 40px;
+    --rail-w: 60px;
+    --status-h: 30px;
+
+    --strong: .90;
+    --secondary: .85;
+    --subdued: .75;
+    --muted-opacity: .60;
+    --faint: .35;
 
     color-scheme: dark;
   }
 
-  /* ===== Reset ===== */
 
   *,
   *::before,
@@ -59,25 +104,26 @@
 
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--topbar-h) + 18px);
   }
 
   body {
+    min-height: 100vh;
+    padding-top: var(--topbar-h);
+    padding-bottom: var(--status-h);
+
     background: var(--window-bg);
     color: var(--text);
 
     font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 400;
-    line-height: 1.5;
+    line-height: 1.55;
     letter-spacing: 0;
 
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-
-    transition:
-      background .2s ease,
-      color .2s ease;
   }
 
   a {
@@ -89,140 +135,268 @@
     color: var(--link);
   }
 
+  a.inline-link:hover {
+    color: var(--link-active);
+  }
+
   ::selection {
     background: rgba(140, 0, 255, .3);
     color: var(--text);
   }
 
-  /* ===== Navigation ===== */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
 
-  nav {
-    height: 52px;
+  ::-webkit-scrollbar-track {
+    background: var(--window-bg);
+  }
 
-    position: sticky;
+  ::-webkit-scrollbar-thumb {
+    background: var(--button-hover);
+    border: 2px solid var(--window-bg);
+    border-radius: var(--r-control);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+  }
+
+  :focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  code,
+  kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+
+  .wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  main {
+    margin-left: var(--rail-w);
+  }
+
+  section {
+    padding-top: 56px;
+    padding-bottom: 56px;
+  }
+
+  hr.divider {
+    max-width: 976px;
+    margin: 0 auto;
+
+    border: 0;
+    border-top: 1px solid var(--border);
+    opacity: .7;
+  }
+
+
+  .topbar {
+    position: fixed;
     top: 0;
-    z-index: 10;
+    left: 0;
+    right: 0;
+    z-index: 30;
+
+    height: var(--topbar-h);
 
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 16px;
 
-    padding: 0 32px;
+    padding: 0 12px;
 
     background: var(--topbar-bg);
     border-bottom: 1px solid var(--border);
   }
 
-  .nav-logo {
+  .brand {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
+
+    height: var(--h-small);
+    padding: 0 8px;
+
+    border: 1px solid transparent;
+    border-radius: var(--r-control);
 
     color: var(--text);
-
-    font-family: var(--font-mono);
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 600;
     line-height: 1;
+
+    transition: background .14s ease, border-color .14s ease;
   }
 
-  .nav-logo img {
-    width: 24px;
-    height: 24px;
+  .brand:hover {
+    background: var(--button-hover);
+    border-color: var(--border);
+  }
+
+  .brand img {
+    width: 18px;
+    height: 18px;
     object-fit: contain;
   }
 
-  .nav-links {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-
-    list-style: none;
-  }
-
-  .nav-links a {
+  .brand-tag {
     color: var(--muted);
-
-    font-family: var(--font-ui);
-    font-size: 13px;
-    font-weight: 400;
-
-    transition: color .15s ease;
-  }
-
-  .nav-links a:hover {
-    color: var(--text);
-  }
-
-  .nav-right {
-    display: flex;
-    align-items: center;
-  }
-
-  .version-badge {
-    margin-left: 14px;
-    padding: 2px 8px;
-
-    border-left: 1px solid var(--border);
-    border-radius: var(--r-8);
-
-    color: var(--muted);
-
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: .6px;
+  }
+
+  .icon {
+    display: block;
+
+    width: 18px;
+    height: 18px;
+
+    flex: 0 0 auto;
+
+    fill: currentColor;
+  }
+
+  .icon-sm {
+    width: 14px;
+    height: 14px;
+  }
+
+  .icon-flip {
+    transform: rotate(180deg);
+  }
+
+  .topbar-actions {
+    margin-left: auto;
+
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .statusitem {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    min-height: var(--h-mini);
+    padding: 3px 7px;
+
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--r-compact);
+
+    color: var(--muted);
+    font-size: 11.5px;
     font-weight: 400;
     line-height: 1.4;
 
-    transition: background .15s ease;
+    transition:
+      background .12s ease,
+      color .12s ease,
+      transform .12s ease;
   }
 
-  .version-badge:hover {
+  .statusitem:hover {
     background: var(--button-hover);
+    color: var(--text);
+    transform: translateY(-1px);
   }
 
-  /* ===== Layout ===== */
-
-  .hero,
-  .section,
-  .screenshots-section,
-  .install-strip {
-    max-width: 920px;
-    margin: 0 auto;
-
-    padding-left: 32px;
-    padding-right: 32px;
+  .statusitem.mono {
+    font-family: var(--font-mono);
   }
 
-  /* ===== Hero ===== */
 
-  .hero {
-    padding-top: 78px;
-    padding-bottom: 64px;
+  .rail {
+    position: fixed;
+    top: var(--topbar-h);
+    bottom: var(--status-h);
+    left: 0;
+    z-index: 20;
+
+    width: var(--rail-w);
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+
+    padding: 8px 0;
+
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
   }
 
-  .hero-tag,
+  .railbtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    height: var(--h-xlarge);
+    margin: 2px 4px;
+
+    border: 1px solid transparent;
+    border-radius: var(--r-control);
+
+    color: var(--muted);
+
+    transition:
+      background .14s ease,
+      color .14s ease,
+      transform .14s ease;
+  }
+
+  .railbtn:hover {
+    background: var(--button-hover);
+    color: var(--text);
+    transform: translateY(-1px);
+  }
+
+  .railbtn.active {
+    background: var(--button-hover);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .railbtn:active {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  .rail-spacer {
+    margin-top: auto;
+  }
+
+
   .section-label {
     display: flex;
     align-items: center;
     gap: 8px;
 
-    margin-bottom: 10px;
+    margin-bottom: 6px;
 
     color: var(--muted);
 
-    font-family: var(--font-ui);
     font-size: 11px;
     font-weight: 600;
     line-height: 1;
-    letter-spacing: .2px;
+    letter-spacing: 1px;
   }
 
-  /*
-   * Kodo signature:
-   * 3 × 16px accent section marker
-   */
-
-  .hero-tag::before,
   .section-label::before {
     content: '';
 
@@ -234,254 +408,695 @@
     flex-shrink: 0;
 
     background: var(--accent);
-    border-radius: var(--r-2);
+    border-radius: var(--r-pill-accent);
+  }
+
+  h2 {
+    margin-bottom: 24px;
+
+    color: var(--text);
+
+    font-family: var(--font-ui);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -.2px;
+  }
+
+
+  .hero {
+    padding-top: 64px;
+    padding-bottom: 56px;
+  }
+
+  .hero-tag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 14px;
+
+    color: var(--muted);
+
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 1px;
+  }
+
+  .hero-tag::before {
+    content: '';
+
+    display: inline-block;
+
+    width: 3px;
+    height: 16px;
+
+    flex-shrink: 0;
+
+    background: var(--accent);
+    border-radius: var(--r-pill-accent);
   }
 
   .hero h1 {
-    max-width: 650px;
+    max-width: 700px;
 
     color: var(--text);
 
     font-family: var(--font-ui);
     font-size: 48px;
     font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: -1.2px;
+    line-height: 1.06;
+    letter-spacing: -1.4px;
   }
 
   .hero h1 span {
     color: var(--accent);
   }
 
-  .hero p:not(.hero-tag) {
-    max-width: 650px;
-    margin-top: 18px;
+  .hero-lede {
+    max-width: 620px;
+    margin-top: 16px;
 
     color: var(--muted);
 
-    font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 400;
-    line-height: 1.55;
+    line-height: 1.6;
   }
 
   .hero-buttons {
     display: flex;
-    gap: 9px;
     flex-wrap: wrap;
+    gap: 8px;
 
-    margin-top: 26px;
+    margin-top: 24px;
   }
 
-  /* ===== Buttons ===== */
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0;
 
-  .btn {
+    margin-top: 22px;
+  }
+
+  .hero-meta .statusitem {
+    padding-left: 10px;
+    padding-right: 10px;
+
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .4px;
+  }
+
+  .downloads {
+    max-width: 640px;
+    margin-top: 12px;
+    padding: 6px;
+
+    background: var(--dialog-surface);
+    border: 1px solid var(--dialog-border);
+    border-radius: var(--r-card);
+
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .35);
+  }
+
+  .downloads[hidden] {
+    display: none;
+  }
+
+  .downloads-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 8px 8px 8px 10px;
+  }
+
+  .downloads-close {
     display: inline-flex;
     align-items: center;
     justify-content: center;
 
-    padding: 9px 16px;
+    width: var(--h-mini);
+    height: var(--h-mini);
+    margin-left: auto;
 
-    background: var(--card-bg);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--r-compact);
+
+    color: var(--muted);
+
+    cursor: pointer;
+
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1;
+
+    transition: background .12s ease, color .12s ease;
+  }
+
+  .downloads-close:hover {
+    background: var(--button-hover);
+    color: var(--text);
+  }
+
+  .download-group {
+    padding: 10px 10px 4px;
+
+    color: var(--muted);
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .download-row {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    gap: 10px;
+
+    align-items: center;
+
+    padding: 8px 10px;
+
+    border-radius: var(--r-control);
+
+    color: var(--text);
+
+    transition: background .12s ease, transform .12s ease;
+  }
+
+  .download-row:hover {
+    background: var(--button-hover);
+    transform: translateX(2px);
+  }
+
+  .download-row .icon {
+    color: var(--accent);
+  }
+
+  .download-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    min-width: 0;
+
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .download-meta {
+    color: var(--muted);
+
+    font-family: var(--font-mono);
+    font-size: 10px;
+  }
+
+  .downloads-empty {
+    padding: 10px;
+
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .downloads-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    margin-top: 4px;
+    padding: 8px 10px 4px;
+
+    border-top: 1px solid var(--border);
+  }
+
+  .downloads-note {
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .downloads-caret {
+    transform: rotate(90deg);
+
+    transition: transform .14s ease;
+  }
+
+  .btn.is-open .downloads-caret {
+    transform: rotate(-90deg);
+  }
+
+
+  .btn {
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    height: var(--h-large);
+    padding: 8px 14px;
+
+    background: var(--button-bg);
     border: 1px solid var(--border);
-    border-radius: var(--r-8);
+    border-radius: var(--r-control);
 
     color: var(--text);
 
     font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 500;
     line-height: 1;
+    cursor: pointer;
 
     transition:
-      background .15s ease,
-      border-color .15s ease,
-      color .15s ease;
+      background .14s ease,
+      border-color .14s ease,
+      color .14s ease,
+      transform .14s ease;
   }
 
   .btn:hover {
     background: var(--button-hover);
-    border-color: var(--border);
+    transform: translateY(-1px);
+  }
+
+  .btn:active {
+    transform: translateY(1px);
   }
 
   .btn-primary {
-    padding: 8px 14px;
-
     background: var(--accent);
     border-color: var(--accent);
-
     color: var(--accent-foreground);
+
+    box-shadow:
+      0 3px 0 var(--depth-accent),
+      0 6px 14px rgba(0, 0, 0, .40);
   }
 
   .btn-primary:hover {
-    background: var(--accent2);
-    border-color: var(--accent2);
+    background: var(--accent);
+    border-color: var(--accent);
+    opacity: var(--secondary);
+    transform: translateY(-1px);
+  }
+
+  .btn-primary:active {
+    transform: translateY(2px);
+    box-shadow:
+      0 1px 0 var(--depth-accent),
+      0 2px 6px rgba(0, 0, 0, .35);
   }
 
   .btn-secondary {
-    padding: 9px 12px;
-
-    background: var(--card-bg);
+    background: transparent;
     border-color: var(--border);
-
     color: var(--muted);
   }
 
+  .btn-secondary:hover {
+    background: var(--button-hover);
+    color: var(--text);
+  }
+
+  .btn-mini {
+    height: var(--h-small);
+    padding: 4px 10px;
+    font-size: 11px;
+  }
+
   .btn.disabled {
+    opacity: .45;
+  }
+
+
+  .settings-layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 24px;
+
+    align-items: start;
+  }
+
+  .settings-nav {
+    position: sticky;
+    top: calc(var(--topbar-h) + 20px);
+
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .settings-nav a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: 33px;
+    padding: 9px 12px;
+
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--r-control);
+
+    color: var(--muted);
+
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+
+    transition:
+      background .14s ease,
+      color .14s ease,
+      transform .14s ease;
+  }
+
+  .settings-nav a:hover {
+    background: var(--button-hover);
+    color: var(--text);
+    transform: translateX(3px);
+  }
+
+  .settings-nav a.active,
+  .settings-nav a.active:hover {
+    background: var(--accent);
+    color: var(--accent-foreground);
+    transform: none;
+  }
+
+  .settings-nav .nav-count {
+    color: inherit;
+    font-family: var(--font-mono);
+    font-size: 10px;
     opacity: .6;
   }
 
-  .divider {
-    max-width: 856px;
-    margin: 0 auto;
-
-    border: 0;
-    border-top: 1px solid var(--border);
-
-    opacity: .9;
+  .settings-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
   }
 
-  /* ===== Sections ===== */
-
-  .section,
-  .screenshots-section,
-  .install-strip {
-    padding-top: 64px;
-    padding-bottom: 64px;
-  }
-
-  .section h2,
-  .screenshots-section h2,
-  .install-strip h2 {
-    margin-bottom: 30px;
-
-    color: var(--text);
-
-    font-family: var(--font-ui);
-    font-size: 24px;
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: -.3px;
-  }
-
-  /* ===== Feature Grid ===== */
-
-  .features-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-
-    background: var(--border);
+  .card {
+    background: var(--card-bg);
     border: 1px solid var(--border);
-    border-radius: var(--r-12);
+    border-radius: var(--r-card);
 
-    overflow: hidden;
+    padding: 8px;
   }
 
-  .feature {
-    min-height: 180px;
-    padding: 22px;
+  .card-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
 
-    background: var(--window-bg);
-    border: 1px solid transparent;
+    padding: 10px 12px 8px;
+  }
+
+  .group-header {
+    color: var(--muted);
+
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 1px;
+  }
+
+  .group-meta {
+    margin-left: auto;
+
+    color: var(--muted);
+    opacity: var(--muted-opacity);
+
+    font-family: var(--font-mono);
+    font-size: 10px;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: var(--iconwell) minmax(0, 1fr);
+    gap: 14px;
+
+    padding: 14px 13px;
+    margin-bottom: 2px;
+
+    background: transparent;
+    border-radius: var(--r-control);
 
     transition:
-      border-color .15s ease,
-      background .15s ease;
+      background .14s ease,
+      transform .14s ease;
+
+    --iconwell: 40px;
   }
 
-  .feature:hover {
+  .row:last-child {
+    margin-bottom: 0;
+  }
+
+  .row:hover {
     background: var(--button-hover);
-    border-color: var(--accent);
+    transform: translateX(2px);
   }
 
-  .feature-icon {
-    width: 28px;
-    height: 28px;
+  .row-icon {
+    width: var(--iconwell);
+    height: var(--iconwell);
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    margin-bottom: 18px;
-
-    background: var(--card-bg);
+    background: var(--window-bg);
     border: 1px solid var(--border);
-    border-radius: var(--r-8);
+    border-radius: var(--r-control);
 
     color: var(--accent);
-
-    font-family: var(--font-symbol);
-    font-size: 15px;
-    line-height: 1;
   }
 
-  .feature h3 {
-    margin-bottom: 7px;
+  .row-body {
+    min-width: 0;
+  }
+
+  .row-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    margin-bottom: 3px;
 
     color: var(--text);
 
-    font-family: var(--font-ui);
     font-size: 13px;
     font-weight: 600;
     line-height: 1.4;
   }
 
-  .feature p {
+  .row-desc {
     color: var(--muted);
 
-    font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 400;
-    line-height: 1.55;
+    line-height: 1.6;
   }
 
-  /* ===== Extensions Section ===== */
+  .tag {
+    padding: 2px 7px;
+
+    background: var(--dialog-badge);
+    border: 1px solid var(--border);
+    border-radius: var(--r-pill);
+
+    color: var(--muted);
+
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .tag-accent {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+
+  .panel {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+
+    padding: 8px;
+  }
+
+  .carousel-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .carousel-track-outer {
+    overflow: hidden;
+
+    background: var(--window-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--r-control);
+
+    box-shadow: 0 8px 28px 0 rgba(0, 0, 0, .30);
+  }
+
+  .carousel-track {
+    display: flex;
+    transition: transform .3s ease;
+  }
+
+  .carousel-slide {
+    min-width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .carousel-slide img {
+    width: 100%;
+    display: block;
+
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .panel-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 6px 6px 4px;
+  }
+
+  .carousel-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .carousel-btn {
+    width: var(--h-small);
+    height: var(--h-small);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--button-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--r-compact);
+
+    color: var(--muted);
+
+    cursor: pointer;
+
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1;
+
+    transition:
+      background .12s ease,
+      color .12s ease,
+      transform .12s ease;
+  }
+
+  .carousel-btn:hover {
+    background: var(--button-hover);
+    color: var(--text);
+    transform: translateY(-1px);
+  }
+
+  .carousel-dots {
+    display: flex;
+    gap: 7px;
+    padding: 0 6px;
+  }
+
+  .carousel-dot {
+    display: block;
+
+    width: 6px;
+    height: 6px;
+
+    padding: 0;
+
+    background: var(--border);
+    border: 0;
+    border-radius: var(--r-pill);
+
+    cursor: pointer;
+
+    transition: background .12s ease, transform .12s ease;
+  }
+
+  .carousel-dot:hover {
+    background: var(--button-hover);
+    transform: scale(1.2);
+  }
+
+  .carousel-dot.active {
+    background: var(--accent);
+  }
+
+  .carousel-caption {
+    min-width: 150px;
+
+    color: var(--muted);
+    text-align: right;
+
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
 
   .ext-section {
-    background: var(--topbar-bg);
-
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
+    background: var(--topbar-bg);
   }
 
   .ext-inner {
-    max-width: 920px;
-    margin: auto;
-
-    padding: 64px 32px;
-
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 48px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px;
 
     align-items: center;
+
+    padding-top: 56px;
+    padding-bottom: 56px;
   }
 
   .ext-inner h2 {
     margin-bottom: 12px;
-
-    color: var(--text);
-
-    font-family: var(--font-ui);
-    font-size: 24px;
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: -.3px;
   }
 
-  .ext-inner p {
-    margin-bottom: 20px;
+  .ext-inner > div > p:not(.section-label) {
+    margin-bottom: 18px;
 
     color: var(--muted);
 
-    font-family: var(--font-ui);
-    font-size: 13px;
-    font-weight: 400;
-    line-height: 1.55;
+    font-size: 12px;
+    line-height: 1.7;
   }
-
-  /* ===== Dialog Shell ===== */
 
   .dialog-card {
     display: flex;
@@ -490,9 +1105,9 @@
 
     padding: 20px;
 
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: var(--r-12);
+    background: var(--dialog-surface);
+    border: 1px solid var(--dialog-border);
+    border-radius: var(--r-card);
   }
 
   .dialog-header {
@@ -508,13 +1123,12 @@
     flex-shrink: 0;
 
     background: var(--accent);
-    border-radius: var(--r-2);
+    border-radius: var(--r-pill-accent);
   }
 
   .dialog-title {
     color: var(--text);
 
-    font-family: var(--font-ui);
     font-size: 15px;
     font-weight: 600;
     line-height: 1.2;
@@ -523,99 +1137,88 @@
   .dialog-body {
     color: var(--muted);
 
-    font-family: var(--font-ui);
-    font-size: 13px;
-    font-weight: 400;
-    line-height: 1.55;
+    font-size: 12px;
+    line-height: 1.6;
   }
 
-  /* ===== Code Blocks ===== */
-
   .code-block {
-    padding: 18px;
+    padding: 14px;
 
     background: var(--window-bg);
     border: 1px solid var(--border);
-    border-radius: var(--r-8);
+    border-radius: var(--r-control);
 
     color: var(--muted);
 
     font-family: var(--font-mono);
     font-size: 11px;
-    font-weight: 400;
     line-height: 1.8;
 
     overflow: auto;
   }
 
-  .code-block .c-key {
-    color: var(--accent);
-  }
-
-  .code-block .c-str {
-    color: #a8d8a8;
-  }
-
-  .code-block .c-val {
-    color: var(--warning);
-  }
-
-  .code-block .c-com {
-    color: #6b6b6b;
-  }
+  .c-key { color: var(--token-key); }
+  .c-str { color: var(--token-string); }
+  .c-val { color: var(--token-number); }
+  .c-com { color: var(--token-comment); }
 
   .dialog-divider {
     margin: 0;
 
     border: 0;
     border-top: 1px solid var(--border);
-
-    opacity: .9;
+    opacity: .7;
   }
 
   .dialog-actions {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
   }
 
-  /* ===== Install Steps ===== */
 
   .steps {
-    border: 1px solid var(--border);
-    border-radius: var(--r-10);
+    display: flex;
+    flex-direction: column;
 
-    overflow: hidden;
+    list-style: none;
+
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+
+    padding: 8px;
   }
 
   .step {
-    display: flex;
-    gap: 20px;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 12px;
 
-    padding: 17px 20px;
+    padding: 14px 13px;
+    margin-bottom: 2px;
 
-    border-bottom: 1px solid var(--border);
+    border-radius: var(--r-control);
 
-    transition: background .15s ease;
+    transition: background .14s ease, transform .14s ease;
   }
 
   .step:last-child {
-    border-bottom: 0;
+    margin-bottom: 0;
   }
 
   .step:hover {
     background: var(--button-hover);
+    transform: translateX(2px);
   }
 
   .step-num {
-    min-width: 20px;
-
     color: var(--accent);
 
     font-family: var(--font-mono);
     font-size: 12px;
-    font-weight: 400;
-    line-height: 1.5;
+    line-height: 1.9;
   }
 
   .step-text strong {
@@ -625,197 +1228,71 @@
 
     color: var(--text);
 
-    font-family: var(--font-ui);
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     line-height: 1.4;
   }
 
-  /* Inline emphasis inside step descriptions */
+  .step-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
 
-  .step-text span strong {
+    margin-bottom: 3px;
+  }
+
+  .step-title strong {
     display: inline;
-
     margin-bottom: 0;
+  }
 
-    font-size: inherit;
-    font-weight: 600;
+  .step-title .tag {
+    font-size: 10px;
+    line-height: 1.5;
   }
 
   .step-text span {
     color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
 
-    font-family: var(--font-ui);
-    font-size: 13px;
-    font-weight: 400;
-    line-height: 1.5;
+  .step-text span strong {
+    display: inline;
+    margin-bottom: 0;
+    font-size: inherit;
   }
 
   .step-text code {
-    color: var(--error-mono);
+    color: var(--token-string);
+  }
 
-    font-family: var(--font-mono);
+  .steps-note {
+    max-width: 720px;
+    margin-top: 12px;
+
+    color: var(--muted);
+
     font-size: 12px;
+    line-height: 1.6;
   }
 
-  /* ===== Screenshot Carousel ===== */
 
-  .carousel-wrapper {
-    margin-top: 28px;
+  .site-footer {
+    padding-top: 40px;
+    padding-bottom: 32px;
   }
 
-  .carousel-track-outer {
-    overflow: hidden;
-
-    background: var(--window-bg);
-    border: 1px solid var(--border);
-    border-radius: var(--r-12);
-
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, .25);
-  }
-
-  .carousel-track {
+  .footer-grid {
     display: flex;
-
-    transition: transform .3s ease;
-  }
-
-  .carousel-slide {
-    min-width: 100%;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .carousel-slide img {
-    width: 100%;
-
-    display: block;
-
-    user-select: none;
-    pointer-events: none;
-  }
-
-  .carousel-controls {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-
-    margin-top: 14px;
-  }
-
-  .carousel-btn {
-    width: 32px;
-    height: 32px;
-
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: var(--r-8);
-
-    color: var(--muted);
-
-    cursor: pointer;
-
-    font-family: var(--font-mono);
-    font-size: 13px;
-    font-weight: 400;
-    line-height: 1;
-
-    transition:
-      background .15s ease,
-      color .15s ease,
-      border-color .15s ease;
-  }
-
-  .carousel-btn:hover {
-    background: var(--button-hover);
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-
-  .carousel-dots {
-    display: flex;
-    gap: 7px;
-  }
-
-  .carousel-dot {
-    width: 6px;
-    height: 6px;
-
-    padding: 0;
-
-    background: var(--border);
-    border: 0;
-    border-radius: var(--r-pill);
-
-    cursor: pointer;
-  }
-
-  .carousel-dot.active {
-    background: var(--accent);
-  }
-
-  .carousel-caption {
-    min-width: 150px;
-
-    color: var(--muted);
-    text-align: center;
-
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 400;
-    line-height: 1.4;
-  }
-
-  /* ===== Pill Tabs ===== */
-
-  .pill-tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-
-    padding: 8px 14px;
-
-    background: transparent;
-    border: 1px solid var(--border);
-    border-radius: var(--r-pill);
-
-    color: var(--muted);
-
-    font-family: var(--font-ui);
-    font-size: 12px;
-    font-weight: 400;
-    line-height: 1;
-
-    transition:
-      background .15s ease,
-      color .15s ease,
-      border-color .15s ease;
-  }
-
-  .pill-tab.active {
-    background: var(--accent);
-    border-color: var(--accent);
-
-    color: var(--accent-foreground);
-  }
-
-  /* ===== Footer ===== */
-
-  footer {
-    display: flex;
-    align-items: center;
+    flex-wrap: wrap;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 16px;
-
-    padding: 28px 32px;
-
-    border-top: 1px solid var(--border);
+    gap: 20px;
   }
 
-  .footer-left {
+  .footer-brand {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -823,12 +1300,10 @@
     color: var(--muted);
 
     font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 400;
-    line-height: 1.4;
+    font-size: 11px;
   }
 
-  .footer-left img {
+  .footer-brand img {
     width: 18px;
     height: 18px;
     opacity: .6;
@@ -836,49 +1311,49 @@
 
   .footer-links {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 20px;
+    gap: 2px;
 
     list-style: none;
   }
 
   .footer-links a {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 4px 8px;
+
+    border-radius: var(--r-compact);
+
     color: var(--muted);
 
-    font-family: var(--font-ui);
-    font-size: 13px;
-    font-weight: 400;
+    font-size: 12px;
 
-    transition: color .15s ease;
+    transition: background .12s ease, color .12s ease;
   }
 
   .footer-links a:hover {
+    background: var(--button-hover);
     color: var(--text);
-  }
-
-  /* Indent-guide inspired divider */
-  .footer-guide {
-    width: 1px;
-    align-self: stretch;
-
-    background: var(--muted);
-    opacity: .4;
   }
 
   .badge-strip {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
-    gap: 16px;
+    gap: 14px;
 
-    padding: 0 32px 28px;
+    margin-top: 22px;
+    padding-top: 18px;
+
+    border-top: 1px solid var(--border);
   }
 
   .badge-link {
     display: flex;
-    opacity: .85;
-    transition: opacity .15s ease;
+    opacity: .8;
+    transition: opacity .12s ease;
   }
 
   .badge-link:hover {
@@ -886,244 +1361,504 @@
   }
 
   .badge-strip img {
-    height: 40px;
+    height: 34px;
     width: auto;
   }
 
-  /* ===== Responsive ===== */
 
-  @media (max-width: 700px) {
-    nav {
-      padding: 0 18px;
+  .statusbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+
+    height: var(--status-h);
+
+    display: flex;
+    align-items: center;
+    gap: 2px;
+
+    padding: 0 6px;
+
+    background: var(--topbar-bg);
+    border-top: 1px solid var(--border);
+  }
+
+  .statusbar .statusitem {
+    font-size: 11.5px;
+  }
+
+  .status-spacer {
+    margin-left: auto;
+  }
+
+  .statusbar .status-dot {
+    width: 6px;
+    height: 6px;
+
+    margin: 0 6px;
+
+    background: var(--success);
+    border-radius: var(--r-pill);
+  }
+
+
+  @media (max-width: 1000px) {
+    .settings-layout {
+      grid-template-columns: 180px minmax(0, 1fr);
     }
 
-    .nav-links {
+  }
+
+  @media (max-width: 900px) {
+    :root {
+      --rail-w: 0px;
+    }
+
+    .rail {
       display: none;
     }
 
-    .version-badge {
-      display: none;
+    .ext-inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
     }
+  }
 
-    .hero,
-    .section,
-    .screenshots-section,
-    .install-strip {
+  @media (max-width: 760px) {
+    .wrap {
       padding-left: 18px;
       padding-right: 18px;
     }
 
     .hero {
-      padding-top: 56px;
-      padding-bottom: 50px;
+      padding-top: 44px;
+      padding-bottom: 40px;
     }
 
     .hero h1 {
-      font-size: 40px;
+      font-size: 34px;
       letter-spacing: -1px;
     }
 
-    .features-grid {
-      grid-template-columns: 1fr;
-      border-radius: var(--r-12);
+    .hero-lede {
+      font-size: 13px;
     }
 
-    .ext-inner {
-      grid-template-columns: 1fr;
-      gap: 30px;
-
-      padding: 50px 18px;
+    .settings-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
     }
 
-    footer {
-      flex-direction: column;
-      align-items: flex-start;
+    .settings-nav {
+      position: static;
+      flex-direction: row;
+      overflow-x: auto;
+      gap: 6px;
+      padding-bottom: 4px;
+    }
 
-      padding: 24px 18px;
+    .settings-nav a {
+      flex: 0 0 auto;
+      border-color: var(--border);
+      border-radius: var(--r-control);
+    }
+
+    .settings-nav a:hover {
+      transform: none;
+    }
+
+    .settings-nav .nav-count {
+      display: none;
+    }
+
+    .row {
+      --iconwell: 32px;
+      gap: 10px;
+      padding: 12px 10px;
+    }
+
+
+    .topbar {
+      padding: 0 8px;
+      gap: 8px;
+    }
+
+    .topbar-actions .statusitem:not(.keep) {
+      display: none;
+    }
+
+    .statusbar .statusitem.optional {
+      display: none;
+    }
+
+    .carousel-caption {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+      scroll-behavior: auto !important;
     }
   }
 </style>
 
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 1-1.06 1.06L20 13.44V20.5a1.5 1.5 0 0 1-1.5 1.5h-4a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-2.25a.75.75 0 0 0-.75.75v4.5a.75.75 0 0 1-.75.75h-4A1.5 1.5 0 0 1 4 20.5v-7.06l-.19.19a.75.75 0 0 1-1.06-1.06l8.72-8.73Z"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M16.51 4.76L16.41 4.82L16.37 4.89L16.34 4.96L16.35 5.08L16.41 5.18L16.48 5.22L16.84 5.36L17.24 5.56L17.6 5.8L17.92 6.08L18.2 6.4L18.44 6.76L18.64 7.16L18.8 7.56L18.89 7.63L19 7.66L19.11 7.63L19.2 7.56L19.36 7.16L19.56 6.76L19.8 6.4L20.08 6.08L20.4 5.8L20.76 5.56L21.16 5.36L21.56 5.2L21.63 5.11L21.66 5L21.63 4.89L21.56 4.8L21.16 4.64L20.76 4.44L20.4 4.2L20.08 3.92L19.8 3.6L19.56 3.24L19.36 2.84L19.2 2.44L19.11 2.37L19 2.34L18.89 2.37L18.8 2.44L18.64 2.84L18.44 3.24L18.2 3.6L17.92 3.92L17.6 4.2L17.24 4.44L16.84 4.64ZM3.47 13.26L3.4 13.29L3.34 13.34L3.3 13.4L3.28 13.48L3.3 13.6L3.34 13.66L3.4 13.71L4.36 13.97L4.89 14.15L5.4 14.35L5.89 14.58L6.35 14.82L6.78 15.09L7.19 15.39L7.58 15.71L7.95 16.05L8.29 16.42L8.61 16.81L8.91 17.22L9.18 17.66L9.43 18.12L9.65 18.6L9.85 19.1L10.03 19.64L10.27 20.56L10.34 20.66L10.4 20.7L10.48 20.72L10.56 20.72L10.63 20.68L10.69 20.63L10.73 20.56L10.97 19.64L11.15 19.1L11.35 18.6L11.57 18.12L11.82 17.66L12.09 17.22L12.39 16.81L12.71 16.42L13.05 16.05L13.42 15.71L13.81 15.39L14.22 15.09L14.66 14.82L15.12 14.57L15.6 14.35L16.1 14.15L16.64 13.97L17.56 13.73L17.66 13.66L17.7 13.6L17.72 13.52L17.72 13.44L17.68 13.37L17.63 13.31L17.56 13.27L16.64 13.03L16.1 12.85L15.6 12.65L15.12 12.43L14.66 12.18L14.22 11.91L13.81 11.61L13.42 11.29L13.05 10.95L12.71 10.58L12.39 10.19L12.09 9.78L11.82 9.34L11.57 8.88L11.35 8.4L11.15 7.9L10.97 7.36L10.73 6.44L10.66 6.34L10.6 6.3L10.52 6.28L10.44 6.28L10.37 6.32L10.31 6.37L10.27 6.44L10.03 7.36L9.85 7.9L9.65 8.4L9.43 8.88L9.18 9.34L8.91 9.78L8.61 10.19L8.29 10.58L7.95 10.95L7.58 11.29L7.2 11.61L6.78 11.9L6.35 12.18L5.89 12.42L5.4 12.65L4.89 12.85L4.36 13.03L3.81 13.18Z"/></symbol><symbol id="i-atlas" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M13.73 6.98L13.66 6.71L13.62 6.58L13.49 6.34L13.33 6.11L13.14 5.92L12.91 5.76L12.67 5.63L12.41 5.55L12.27 5.52L12 5.5L11.73 5.52L11.46 5.59L11.21 5.69L10.97 5.83L10.76 6.01L10.58 6.22L10.44 6.46L10.34 6.71L10.27 6.98L10.25 7.25L10.27 7.52L10.34 7.79L10.44 8.04L10.61 8.31L7.81 13.75L7.48 13.77L7.21 13.84L6.96 13.94L6.72 14.08L6.51 14.26L6.33 14.47L6.19 14.71L6.09 14.96L6.02 15.23L6 15.5L6.02 15.77L6.09 16.04L6.19 16.29L6.33 16.53L6.51 16.74L6.72 16.92L6.84 16.99L7.08 17.12L7.21 17.16L7.48 17.23L7.61 17.24L7.89 17.24L8.16 17.2L8.42 17.12L8.54 17.06L8.66 16.99L8.89 16.83L9.08 16.64L9.17 16.53L9.33 16.25L14.67 16.25L14.76 16.41L14.92 16.64L15.11 16.83L15.34 16.99L15.58 17.12L15.71 17.16L15.98 17.23L16.25 17.25L16.39 17.24L16.66 17.2L16.92 17.12L17.04 17.06L17.16 16.99L17.39 16.83L17.58 16.64L17.67 16.53L17.74 16.41L17.87 16.17L17.95 15.91L17.99 15.64L17.99 15.36L17.98 15.23L17.91 14.96L17.87 14.83L17.74 14.59L17.58 14.36L17.39 14.17L17.16 14.01L16.92 13.88L16.66 13.8L16.39 13.76L16.19 13.75L13.39 8.31L13.56 8.04L13.62 7.92L13.7 7.66L13.74 7.39L13.75 7.25ZM11.94 9L12.06 9L14.86 14.44L14.76 14.59L14.67 14.75L9.33 14.75L9.24 14.59L9.14 14.44ZM19.9 8.86L20.07 9.33L20.21 9.8L20.32 10.28L20.41 10.77L20.47 11.26L20.5 11.75L20.5 12.25L20.47 12.74L20.41 13.23L20.32 13.72L20.21 14.2L20.07 14.67L19.9 15.14L19.7 15.59L19.48 16.03L19.23 16.46L18.96 16.88L18.67 17.27L18.35 17.65L18.01 18.01L17.65 18.35L17.27 18.67L16.88 18.96L16.46 19.23L16.03 19.48L15.59 19.7L15.14 19.9L14.67 20.07L14.2 20.21L13.72 20.32L13.23 20.41L12.74 20.47L12.25 20.5L11.75 20.5L11.26 20.47L10.77 20.41L10.28 20.32L9.8 20.21L9.33 20.07L8.86 19.9L8.41 19.7L7.97 19.48L7.54 19.23L7.12 18.96L6.73 18.67L6.35 18.35L5.99 18.01L5.65 17.65L5.33 17.27L5.04 16.88L4.77 16.46L4.52 16.03L4.3 15.59L4.1 15.14L3.93 14.67L3.79 14.2L3.68 13.72L3.59 13.23L3.53 12.74L3.5 12.25L3.5 11.75L3.53 11.26L3.59 10.77L3.68 10.28L3.79 9.8L3.93 9.33L4.1 8.86L4.3 8.41L4.52 7.97L4.77 7.54L5.04 7.12L5.33 6.73L5.65 6.35L5.99 5.99L6.35 5.65L6.73 5.33L7.12 5.04L7.54 4.77L7.97 4.52L8.41 4.3L8.86 4.1L9.33 3.93L9.8 3.79L10.28 3.68L10.77 3.59L11.26 3.53L11.75 3.5L12.25 3.5L12.74 3.53L13.23 3.59L13.72 3.68L14.34 3.81L14.57 3.79L14.79 3.7L14.97 3.55L15.09 3.35L15.14 3.12L15.12 2.89L15.03 2.67L14.88 2.49L14.68 2.37L14 2.2L13.43 2.1L12.85 2.04L12.27 2L11.69 2.01L11.11 2.04L10.57 2.1L10 2.2L9.43 2.34L8.88 2.5L8.33 2.7L7.79 2.93L7.27 3.19L6.73 3.5L6.25 3.82L5.78 4.17L5.37 4.52L4.94 4.91L4.54 5.34L4.17 5.78L3.8 6.28L3.48 6.77L3.21 7.23L2.93 7.79L2.7 8.33L2.51 8.83L2.35 9.39L2.21 9.96L2.1 10.57L2.04 11.15L2.01 11.69L2 12.27L2.04 12.85L2.11 13.47L2.2 14L2.34 14.57L2.5 15.12L2.7 15.67L2.95 16.25L3.21 16.77L3.48 17.23L3.8 17.72L4.14 18.19L4.54 18.66L4.91 19.06L5.34 19.46L5.78 19.83L6.25 20.18L6.77 20.52L7.27 20.81L7.79 21.07L8.33 21.3L8.88 21.5L9.43 21.66L9.96 21.79L10.53 21.89L11.11 21.96L11.73 22L12.31 21.99L12.89 21.96L13.47 21.89L14 21.8L14.61 21.65L15.17 21.49L15.67 21.3L16.25 21.05L16.77 20.79L17.27 20.5L17.75 20.18L18.22 19.83L18.66 19.46L19.09 19.06L19.48 18.63L19.86 18.19L20.18 17.75L20.5 17.27L20.79 16.77L21.05 16.25L21.29 15.71L21.49 15.17L21.66 14.57L21.8 14L21.89 13.47L21.96 12.89L21.99 12.31L22 11.73L21.96 11.11L21.89 10.53L21.79 9.96L21.66 9.43L21.5 8.88L21.3 8.33L21.05 7.75L20.79 7.23L20.5 6.73L20.13 6.19L20.05 6.11L19.84 5.99L19.73 5.96L19.49 5.95L19.27 6.01L19.07 6.14L18.99 6.23L18.88 6.43L18.84 6.54L18.83 6.78L18.89 7L19.23 7.54L19.48 7.97L19.7 8.41Z"/></symbol><symbol id="i-puzzle-piece" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M 19.619 11.524 L 18.19 11.524 L 18.19 7.714 A 1.905 1.905 0 0 0 16.286 5.81 L 12.476 5.81 L 12.476 4.381 A 2.381 2.381 0 0 0 7.714 4.381 L 7.714 5.81 L 3.905 5.81 A 1.905 1.905 0 0 0 2 7.714 L 2 11.333 L 3.429 11.333 A 2.381 2.381 0 0 1 3.429 16.095 L 2 16.095 L 2 20.095 A 1.905 1.905 0 0 0 3.905 22 L 7.524 22 L 7.524 20.571 A 2.381 2.381 0 0 1 12.286 20.571 L 12.286 22 L 16.286 22 A 1.905 1.905 0 0 0 18.19 20.095 L 18.19 16.286 L 19.619 16.286 A 2.381 2.381 0 0 0 19.619 11.524"/></symbol><symbol id="i-arrow-down-tray" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M11.47 1.72a.75.75 0 0 1 1.06 0l3 3a.75.75 0 0 1-1.06 1.06l-1.72-1.72V7.5h-1.5V4.06L9.53 5.78a.75.75 0 0 1-1.06-1.06l3-3ZM11.25 7.5V15a.75.75 0 0 0 1.5 0V7.5h3.75a3 3 0 0 1 3 3v6.75a3 3 0 0 1-3 3H6.75a3 3 0 0 1-3-3V10.5a3 3 0 0 1 3-3h4.5Z"/></symbol><symbol id="i-github" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M 12 2 C 17.523 2 22 6.59 22 12.253 C 22 16.782 19.138 20.624 15.167 21.981 C 14.66 22.082 14.48 21.762 14.48 21.489 C 14.48 21.151 14.492 20.047 14.492 18.675 C 14.492 17.719 14.172 17.095 13.813 16.777 C 16.04 16.523 18.38 15.656 18.38 11.718 C 18.38 10.598 17.992 9.684 17.35 8.966 C 17.454 8.707 17.797 7.664 17.252 6.252 C 17.252 6.252 16.414 5.977 14.505 7.303 C 13.706 7.076 12.85 6.962 12 6.958 C 11.15 6.962 10.295 7.076 9.497 7.303 C 7.586 5.977 6.746 6.252 6.746 6.252 C 6.203 7.664 6.546 8.707 6.649 8.966 C 6.01 9.684 5.619 10.598 5.619 11.718 C 5.619 15.646 7.954 16.526 10.175 16.785 C 9.889 17.041 9.63 17.493 9.54 18.156 C 8.97 18.418 7.522 18.871 6.63 17.304 C 6.63 17.304 6.101 16.319 5.097 16.247 C 5.097 16.247 4.122 16.234 5.029 16.87 C 5.029 16.87 5.684 17.185 6.139 18.37 C 6.139 18.37 6.726 20.2 9.508 19.58 C 9.513 20.437 9.522 21.245 9.522 21.489 C 9.522 21.76 9.338 22.077 8.839 21.982 C 4.865 20.627 2 16.783 2 12.253 C 2 6.59 6.478 2 12 2"/></symbol><symbol id="i-discord" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M 18.93 5.643 A 16.491 16.491 0 0 0 14.859 4.381 A 0.062 0.062 0 0 0 14.794 4.412 C 14.619 4.724 14.424 5.132 14.287 5.453 A 15.224 15.224 0 0 0 9.715 5.453 A 10.533 10.533 0 0 0 9.201 4.412 A 0.064 0.064 0 0 0 9.135 4.381 A 16.446 16.446 0 0 0 5.064 5.643 A 0.058 0.058 0 0 0 5.038 5.666 C 2.445 9.54 1.734 13.318 2.083 17.049 C 2.085 17.067 2.095 17.084 2.11 17.093 A 16.582 16.582 0 0 0 7.103 19.617 A 0.065 0.065 0 0 0 7.173 19.594 A 11.741 11.741 0 0 0 8.195 17.933 A 0.063 0.063 0 0 0 8.161 17.844 A 10.922 10.922 0 0 1 6.601 17.101 A 0.064 0.064 0 0 1 6.594 16.994 A 8.499 8.499 0 0 0 6.904 16.751 A 0.062 0.062 0 0 1 6.968 16.743 C 10.241 18.237 13.785 18.237 17.019 16.743 A 0.062 0.062 0 0 1 17.084 16.751 C 17.184 16.833 17.289 16.916 17.395 16.994 A 0.064 0.064 0 0 1 17.39 17.1 A 10.248 10.248 0 0 1 15.829 17.843 A 0.064 0.064 0 0 0 15.795 17.933 C 16.095 18.514 16.439 19.068 16.816 19.593 A 0.063 0.063 0 0 0 16.886 19.617 A 16.531 16.531 0 0 0 21.887 17.092 A 0.064 0.064 0 0 0 21.914 17.047 C 22.331 12.733 21.216 8.986 18.957 5.664 A 0.051 0.051 0 0 0 18.931 5.639 L 18.93 5.643 M 8.683 14.776 C 7.697 14.776 6.886 13.872 6.886 12.76 C 6.886 11.65 7.682 10.745 8.683 10.745 C 9.692 10.745 10.496 11.658 10.481 12.761 C 10.481 13.872 9.684 14.776 8.683 14.776 L 8.683 14.776 M 15.329 14.776 C 14.343 14.776 13.531 13.872 13.531 12.76 C 13.531 11.65 14.327 10.745 15.329 10.745 C 16.337 10.745 17.142 11.658 17.126 12.761 C 17.126 13.872 16.338 14.776 15.329 14.776 L 15.329 14.776"/></symbol><symbol id="i-keyboard" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4.5 5.25h15A2.25 2.25 0 0 1 21.75 7.5v9a2.25 2.25 0 0 1-2.25 2.25h-15A2.25 2.25 0 0 1 2.25 16.5v-9A2.25 2.25 0 0 1 4.5 5.25ZM5.4 9.3h1.4q.4 0 .4.4v1.1q0 .4-.4.4H5.4q-.4 0-.4-.4V9.7q0-.4.4-.4ZM9.65 9.3h1.4q.4 0 .4.4v1.1q0 .4-.4.4H9.65q-.4 0-.4-.4V9.7q0-.4.4-.4ZM13.9 9.3h1.4q.4 0 .4.4v1.1q0 .4-.4.4h-1.4q-.4 0-.4-.4V9.7q0-.4.4-.4ZM18.15 9.3h1.4q.4 0 .4.4v1.1q0 .4-.4.4h-1.4q-.4 0-.4-.4V9.7q0-.4.4-.4ZM5.4 13.4h1.4q.4 0 .4.4v1.1q0 .4-.4.4H5.4q-.4 0-.4-.4v-1.1q0-.4.4-.4ZM18.15 13.4h1.4q.4 0 .4.4v1.1q0 .4-.4.4h-1.4q-.4 0-.4-.4v-1.1q0-.4.4-.4ZM9.65 13.4h4.7q.4 0 .4.4v1.1q0 .4-.4.4h-4.7q-.4 0-.4-.4v-1.1q0-.4.4-.4Z"/></symbol><symbol id="i-square" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4.5 4.5h15A1.5 1.5 0 0 1 21 6v12a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V6a1.5 1.5 0 0 1 1.5-1.5Zm1.5 1.5v12h12V6H6Z"/></symbol><symbol id="i-document-symbols" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6.4 3.03L6.05 3.11L5.73 3.25L5.43 3.43L5.16 3.66L4.93 3.93L4.75 4.23L4.61 4.55L4.53 4.9L4.5 5.25L4.5 18.75L4.53 19.1L4.61 19.45L4.75 19.77L4.93 20.07L5.16 20.34L5.43 20.57L5.73 20.75L6.05 20.89L6.4 20.97L6.75 21L17.25 21L17.6 20.97L17.95 20.89L18.27 20.75L18.57 20.57L18.84 20.34L19.07 20.07L19.25 19.77L19.39 19.45L19.47 19.1L19.5 18.75L19.5 9.93L19.47 9.58L19.39 9.24L19.25 8.91L19.07 8.61L18.84 8.34L14.16 3.66L13.89 3.43L13.59 3.25L13.26 3.11L12.92 3.03L12.57 3L6.75 3ZM9.95 10.43L9.95 10.57L9.9 10.79L9.85 10.93L9.72 11.12L9.56 11.27L9.43 11.35L9.22 11.42L9.07 11.45L8.93 11.45L8.71 11.4L8.57 11.35L8.38 11.22L8.23 11.06L8.15 10.93L8.08 10.72L8.05 10.57L8.05 10.43L8.1 10.21L8.15 10.07L8.28 9.88L8.44 9.73L8.57 9.65L8.78 9.58L8.93 9.55L9.07 9.55L9.29 9.6L9.43 9.65L9.62 9.78L9.77 9.94L9.85 10.07L9.92 10.28ZM15.23 11.21L15 11.25L12.13 11.24L11.91 11.17L11.72 11.03L11.64 10.94L11.54 10.73L11.5 10.5L11.51 10.38L11.58 10.16L11.72 9.97L11.91 9.83L12.13 9.76L15.12 9.76L15.34 9.83L15.53 9.97L15.67 10.16L15.71 10.27L15.75 10.5L15.71 10.73L15.61 10.94L15.44 11.11ZM9.94 14.1L9.95 14.32L9.92 14.47L9.88 14.61L9.77 14.81L9.67 14.92L9.5 15.06L9.36 15.13L9.15 15.19L8.93 15.2L8.78 15.17L8.64 15.13L8.44 15.02L8.33 14.92L8.19 14.75L8.12 14.61L8.06 14.4L8.05 14.18L8.08 14.03L8.12 13.89L8.23 13.69L8.33 13.58L8.5 13.44L8.64 13.37L8.85 13.31L9.07 13.3L9.22 13.33L9.36 13.37L9.56 13.48L9.67 13.58L9.81 13.75L9.88 13.89ZM15.12 14.99L12.25 15L12.02 14.96L11.91 14.92L11.72 14.78L11.58 14.59L11.54 14.48L11.5 14.25L11.54 14.02L11.58 13.91L11.72 13.72L11.91 13.58L12.13 13.51L15 13.5L15.23 13.54L15.44 13.64L15.61 13.81L15.71 14.02L15.75 14.25L15.71 14.48L15.67 14.59L15.53 14.78L15.34 14.92ZM9.94 17.85L9.95 18.07L9.92 18.22L9.88 18.36L9.77 18.56L9.67 18.67L9.5 18.81L9.36 18.88L9.15 18.94L9 18.95L8.78 18.92L8.64 18.88L8.44 18.77L8.33 18.67L8.19 18.5L8.12 18.36L8.06 18.15L8.05 17.93L8.08 17.78L8.12 17.64L8.23 17.44L8.33 17.33L8.5 17.19L8.64 17.12L8.85 17.06L9 17.05L9.22 17.08L9.36 17.12L9.56 17.23L9.67 17.33L9.81 17.5L9.88 17.64ZM15.23 18.71L15 18.75L12.13 18.74L11.91 18.67L11.72 18.53L11.64 18.44L11.54 18.23L11.5 18L11.51 17.88L11.58 17.66L11.72 17.47L11.91 17.33L12.13 17.26L15.12 17.26L15.34 17.33L15.53 17.47L15.67 17.66L15.71 17.77L15.75 18L15.71 18.23L15.61 18.44L15.44 18.61Z"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M14.53 2.47a1.75 1.75 0 0 1 2.475 0l4.525 4.525a1.75 1.75 0 0 1 0 2.475l-1.128 1.128a2.75 2.75 0 0 1-2.245.79l-.514-.07-3.086 3.086.354 1.32a2.25 2.25 0 0 1-.59 2.164l-1.166 1.166a.75.75 0 0 1-1.06 0l-3.293-3.293-4.72 4.72a.75.75 0 0 1-1.06-1.06l4.72-4.72-3.293-3.293a.75.75 0 0 1 0-1.06l1.166-1.167a2.25 2.25 0 0 1 2.164-.589l1.32.353 3.086-3.085-.07-.514a2.75 2.75 0 0 1 .79-2.246L14.53 2.47Z"/></symbol><symbol id="i-toggle-bookmark" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6.6 3.02L6.36 3.08L6.12 3.17L5.91 3.31L5.72 3.47L5.56 3.66L5.42 3.87L5.33 4.11L5.27 4.35L5.25 4.6L5.25 18.01L5.27 18.26L5.33 18.5L5.42 18.72L5.54 18.94L5.7 19.13L5.89 19.29L6.1 19.42L6.32 19.52L6.56 19.58L6.8 19.61L7.05 19.6L7.29 19.55L7.52 19.46L7.74 19.34L12 16.5L16.26 19.34L16.48 19.46L16.71 19.55L16.95 19.6L17.2 19.61L17.44 19.58L17.68 19.52L17.9 19.42L18.11 19.29L18.3 19.13L18.46 18.94L18.58 18.72L18.67 18.5L18.73 18.26L18.75 18.01L18.75 4.6L18.73 4.35L18.67 4.11L18.58 3.87L18.44 3.66L18.28 3.47L18.09 3.31L17.88 3.17L17.64 3.08L17.4 3.02L17.15 3L6.85 3ZM14.5 10L12.75 10L12.75 11.75L12.71 11.98L12.67 12.09L12.53 12.28L12.34 12.42L12.12 12.49L11.88 12.49L11.66 12.42L11.47 12.28L11.33 12.09L11.29 11.98L11.25 11.75L11.25 10L9.5 10L9.27 9.96L9.16 9.92L8.97 9.78L8.83 9.59L8.76 9.37L8.76 9.13L8.83 8.91L8.97 8.72L9.16 8.58L9.27 8.54L9.5 8.5L11.25 8.5L11.25 6.75L11.29 6.52L11.39 6.31L11.56 6.14L11.77 6.04L11.88 6.01L12.12 6.01L12.34 6.08L12.53 6.22L12.61 6.31L12.71 6.52L12.75 6.75L12.75 8.5L14.62 8.51L14.73 8.54L14.94 8.64L15.03 8.72L15.17 8.91L15.21 9.02L15.25 9.25L15.21 9.48L15.17 9.59L15.03 9.78L14.94 9.86L14.73 9.96Z"/></symbol><symbol id="i-signature-help" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4.36 3.03L3.98 3.12L3.62 3.27L3.28 3.48L2.98 3.73L2.73 4.03L2.52 4.37L2.37 4.73L2.28 5.11L2.25 5.5L2.25 14.75L2.28 15.14L2.37 15.52L2.52 15.88L2.73 16.22L2.98 16.52L3.28 16.77L3.62 16.98L3.98 17.13L4.36 17.22L4.75 17.25L6 17.25L6.01 19.9L6.07 20.07L6.11 20.15L6.25 20.29L6.41 20.37L6.6 20.4L6.79 20.37L6.95 20.29L10 17.25L19.25 17.25L19.64 17.22L20.02 17.13L20.38 16.98L20.72 16.77L21.02 16.52L21.27 16.22L21.48 15.88L21.63 15.52L21.72 15.14L21.75 14.75L21.75 5.5L21.72 5.11L21.63 4.73L21.48 4.37L21.27 4.03L21.02 3.73L20.72 3.48L20.38 3.27L20.02 3.12L19.64 3.03L19.25 3L4.75 3ZM9.61 13.39L10.03 14.08L10.1 14.31L10.09 14.54L10.01 14.76L9.95 14.86L9.78 15.02L9.57 15.12L9.45 15.15L9.22 15.14L9 15.06L8.9 15L8.74 14.82L8.5 14.47L8.3 14.13L8.01 13.57L7.76 12.97L7.57 12.37L7.42 11.76L7.32 11.14L7.26 10.53L7.25 10.11L7.26 9.69L7.29 9.27L7.34 8.85L7.42 8.44L7.52 8.01L7.63 7.61L7.77 7.21L8.01 6.65L8.2 6.26L8.5 5.73L8.74 5.38L8.9 5.2L9 5.14L9.1 5.09L9.33 5.05L9.57 5.08L9.78 5.18L9.87 5.25L10.01 5.44L10.06 5.54L10.11 5.78L10.1 5.89L10.03 6.12L9.69 6.66L9.37 7.27L9.17 7.75L9.01 8.23L8.89 8.74L8.8 9.24L8.76 9.76L8.76 10.44L8.8 10.96L8.89 11.46L8.97 11.8L9.12 12.29L9.24 12.61L9.45 13.09ZM13.15 10.01L13.15 10.19L13.09 10.46L13.02 10.62L12.87 10.85L12.68 11.03L12.52 11.12L12.27 11.22L12.09 11.25L11.82 11.24L11.64 11.19L11.48 11.12L11.25 10.97L11.13 10.85L10.98 10.62L10.91 10.46L10.85 10.19L10.85 10.01L10.91 9.74L10.98 9.58L11.13 9.35L11.25 9.23L11.48 9.08L11.64 9.01L11.91 8.95L12.18 8.96L12.36 9.01L12.52 9.08L12.75 9.23L12.87 9.35L13.02 9.58L13.09 9.74ZM14.39 6.81L14.02 6.22L13.92 6.01L13.89 5.78L13.94 5.54L13.99 5.44L14.13 5.25L14.32 5.12L14.43 5.08L14.67 5.05L14.9 5.09L15 5.14L15.19 5.28L15.26 5.38L15.6 5.91L15.81 6.27L15.99 6.63L16.23 7.21L16.43 7.81L16.58 8.42L16.68 9.04L16.74 9.67L16.75 10.09L16.74 10.53L16.71 10.95L16.65 11.36L16.58 11.78L16.48 12.19L16.37 12.59L16.23 12.99L15.99 13.55L15.81 13.93L15.59 14.31L15.26 14.82L15.1 15L15 15.06L14.9 15.11L14.67 15.15L14.55 15.15L14.32 15.08L14.22 15.02L14.05 14.86L13.94 14.66L13.89 14.42L13.9 14.31L13.97 14.08L14.31 13.54L14.63 12.93L14.83 12.45L14.99 11.97L15.11 11.46L15.2 10.96L15.24 10.44L15.24 9.76L15.21 9.41L15.14 8.9L15.07 8.57L14.94 8.07L14.76 7.59L14.63 7.27Z"/></symbol><symbol id="i-quick-fix" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.58 11.15L4.13 17.6L3.93 17.85L3.81 18.06L3.74 18.22L3.68 18.46L3.65 18.71L3.68 19.04L3.72 19.2L3.81 19.44L3.93 19.65L4.09 19.85L4.35 20.07L4.56 20.19L4.8 20.28L5.04 20.33L5.29 20.35L5.54 20.32L5.78 20.26L6.01 20.15L6.22 20.02L6.4 19.87L12.85 13.42L13.22 13.59L13.61 13.74L14 13.85L14.41 13.93L14.82 13.98L15.23 14L15.68 13.98L16.09 13.93L16.5 13.85L16.89 13.74L17.28 13.59L17.65 13.42L18.01 13.21L18.35 12.98L18.64 12.76L18.95 12.48L19.23 12.18L19.48 11.85L19.71 11.51L19.94 11.11L20.11 10.74L20.25 10.35L20.36 9.95L20.44 9.55L20.48 9.14L20.5 8.73L20.48 8.32L20.43 7.91L20.35 7.5L20.24 7.14L20.14 6.99L20 6.89L19.92 6.85L19.75 6.82L19.66 6.83L19.49 6.88L19.42 6.93L17.27 9.06L17.05 9.25L16.83 9.38L16.59 9.48L16.34 9.53L16.12 9.55L15.82 9.53L15.61 9.48L15.37 9.38L15.15 9.25L14.92 9.05L14.75 8.85L14.64 8.67L14.54 8.43L14.47 8.18L14.45 7.92L14.47 7.66L14.54 7.37L14.62 7.17L14.75 6.95L14.92 6.74L17.07 4.58L17.15 4.42L17.17 4.34L17.17 4.16L17.15 4.08L17.11 4L17.01 3.86L16.86 3.76L16.45 3.64L16.05 3.56L15.64 3.52L15.27 3.5L14.86 3.52L14.41 3.57L14.05 3.64L13.65 3.75L13.22 3.91L12.89 4.06L12.53 4.26L12.15 4.52L11.82 4.77L11.52 5.05L11.27 5.32L10.99 5.68L10.76 6.03L10.56 6.39L10.41 6.72L10.26 7.11L10.14 7.55L10.06 7.95L10.02 8.36L10 8.73L10.02 9.14L10.06 9.55L10.15 10L10.26 10.39L10.39 10.74Z"/></symbol><symbol id="i-command-line" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4.5 5.25h15A2.25 2.25 0 0 1 21.75 7.5v9a2.25 2.25 0 0 1-2.25 2.25h-15A2.25 2.25 0 0 1 2.25 16.5v-9A2.25 2.25 0 0 1 4.5 5.25ZM5.6 9.1l3.1 3.1-3.1 3.1 1.3 1.3L10 12.2l-3.1-4.4-1.3 1.3ZM10.6 15.3h5.2v1.4h-5.2v-1.4Z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M11.828 2.25c-.916 0-1.699.663-1.85 1.567l-.091.549a.798.798 0 0 1-.517.608 7.45 7.45 0 0 0-.478.198.798.798 0 0 1-.796-.064l-.453-.324a1.875 1.875 0 0 0-2.416.2l-.243.243a1.875 1.875 0 0 0-.2 2.416l.324.453a.798.798 0 0 1 .064.796 7.448 7.448 0 0 0-.198.478.798.798 0 0 1-.608.517l-.55.092a1.875 1.875 0 0 0-1.566 1.849v.344c0 .916.663 1.699 1.567 1.85l.549.091c.281.047.508.25.608.517.06.162.127.321.198.478a.798.798 0 0 1-.064.796l-.324.453a1.875 1.875 0 0 0 .2 2.416l.243.243c.648.648 1.67.733 2.416.2l.453-.324a.798.798 0 0 1 .796-.064c.157.071.316.137.478.198.267.1.47.327.517.608l.092.55c.15.903.932 1.566 1.849 1.566h.344c.916 0 1.699-.663 1.85-1.567l.091-.549a.798.798 0 0 1 .517-.608 7.52 7.52 0 0 0 .478-.198.798.798 0 0 1 .796.064l.453.324a1.875 1.875 0 0 0 2.416-.2l.243-.243c.648-.648.733-1.67.2-2.416l-.324-.453a.798.798 0 0 1-.064-.796c.071-.157.137-.316.198-.478.1-.267.327-.47.608-.517l.55-.091a1.875 1.875 0 0 0 1.566-1.85v-.344c0-.916-.663-1.699-1.567-1.85l-.549-.091a.798.798 0 0 1-.608-.517 7.507 7.507 0 0 0-.198-.478.798.798 0 0 1 .064-.796l.324-.453a1.875 1.875 0 0 0-.2-2.416l-.243-.243a1.875 1.875 0 0 0-2.416-.2l-.453.324a.798.798 0 0 1-.796.064 7.462 7.462 0 0 0-.478-.198.798.798 0 0 1-.517-.608l-.091-.55a1.875 1.875 0 0 0-1.85-1.566h-.344ZM12 15.75a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5Z"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5.41959 3.23866C6.23018 3.05852 7.19557 3 8.312 3H9.92963C10.9327 3 11.8694 3.5013 12.4258 4.3359L13.2383 5.5547C13.4238 5.83288 13.736 6 14.0704 6H19.1258C20.7233 6 22.0181 7.26115 22.0029 8.8852C21.9847 10.8192 22 12.7539 22 14.688C22 15.8044 21.9415 16.7698 21.7613 17.5804C21.5787 18.4024 21.2579 19.1251 20.6915 19.6915C20.1251 20.2579 19.4024 20.5787 18.5804 20.7613C17.7698 20.9415 16.8044 21 15.688 21H8.312C7.19557 21 6.23018 20.9415 5.41959 20.7613C4.59764 20.5787 3.87488 20.2579 3.30848 19.6915C2.74209 19.1251 2.42133 18.4024 2.23866 17.5804C2.05852 16.7698 2 15.8044 2 14.688V9.312C2 8.19557 2.05852 7.23018 2.23866 6.41959C2.42133 5.59764 2.74209 4.87488 3.30848 4.30848C3.87488 3.74209 4.59764 3.42133 5.41959 3.23866Z"/></symbol><symbol id="i-branch" viewBox="0 0 24 24"><path fill-rule="nonzero" d="M8.2 2.8a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2Z M15.8 2.8a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2Z M8.2 16.8a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2Z M7.15 6.7h2.1v10.2h-2.1z M13.3 5.3l1.8 1.8-4.2 4.2-1.8-1.8z"/></symbol><symbol id="i-symbol-function" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8.56 5.26L8.32 5.14L8.05 5.06L7.78 5.03L7.51 5.04L7.24 5.09L6.98 5.19L6.74 5.32L6.53 5.49L6.34 5.7L6.2 5.93L6.09 6.18L6.02 6.45L6 6.73L6 17.27L6.02 17.55L6.09 17.82L6.2 18.07L6.34 18.3L6.53 18.51L6.74 18.68L6.98 18.81L7.24 18.91L7.51 18.96L7.78 18.97L8.05 18.94L8.32 18.86L8.56 18.74L17.51 13.46L17.74 13.31L17.93 13.12L18.09 12.9L18.22 12.66L18.3 12.4L18.35 12.14L18.35 11.86L18.3 11.6L18.22 11.34L18.09 11.1L17.93 10.88L17.74 10.69L17.51 10.54Z"/></symbol><symbol id="i-archive-box" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 3L3.65 3.03L3.3 3.11L2.98 3.25L2.68 3.43L2.41 3.66L2.18 3.93L2 4.23L1.86 4.55L1.78 4.9L1.75 5.25L1.75 5.5L1.78 5.85L1.86 6.2L2 6.52L2.18 6.82L2.41 7.09L2.68 7.32L2.98 7.5L3.3 7.64L3.65 7.72L4 7.75L20 7.75L20.35 7.72L20.7 7.64L21.02 7.5L21.32 7.32L21.59 7.09L21.82 6.82L22 6.52L22.14 6.2L22.22 5.85L22.25 5.5L22.25 5.25L22.22 4.9L22.14 4.55L22 4.23L21.82 3.93L21.59 3.66L21.32 3.43L21.02 3.25L20.7 3.11L20.35 3.03L20 3ZM5.4 9.53L5.05 9.61L4.73 9.75L4.43 9.93L4.16 10.16L3.93 10.43L3.75 10.73L3.61 11.05L3.53 11.4L3.5 11.75L3.5 18.75L3.53 19.1L3.61 19.45L3.75 19.77L3.93 20.07L4.16 20.34L4.43 20.57L4.73 20.75L5.05 20.89L5.4 20.97L5.75 21L18.25 21L18.6 20.97L18.95 20.89L19.27 20.75L19.57 20.57L19.84 20.34L20.07 20.07L20.25 19.77L20.39 19.45L20.47 19.1L20.5 18.75L20.5 11.75L20.47 11.4L20.39 11.05L20.25 10.73L20.07 10.43L19.84 10.16L19.57 9.93L19.27 9.75L18.95 9.61L18.6 9.53L18.25 9.5L5.75 9.5ZM9.63 14.24L9.41 14.17L9.22 14.03L9.08 13.84L9.04 13.73L9 13.5L9.04 13.27L9.08 13.16L9.22 12.97L9.41 12.83L9.63 12.76L14.37 12.76L14.59 12.83L14.78 12.97L14.92 13.16L14.99 13.38L15 13.5L14.96 13.73L14.86 13.94L14.78 14.03L14.59 14.17L14.37 14.24Z"/></symbol><symbol id="i-droplet" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1.5c-2.2 3-7 7.3-7 13a7 7 0 0 0 14 0c0-5.7-4.8-10-7-13Z M9.9 14.4a1.4 1.4 0 0 1 2.3-1 2 2 0 0 1 .8 1.7.9.9 0 0 1-1.3 1 1.8 1.8 0 0 1-1.8-1.7Z"/></symbol><symbol id="i-arrow-path" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4.755 10.059a7.5 7.5 0 0 1 12.548-3.364l1.903 1.903h-3.183a.75.75 0 1 0 0 1.5h4.992a.75.75 0 0 0 .75-.75V4.356a.75.75 0 0 0-1.5 0v3.18l-1.9-1.9A9 9 0 0 0 3.306 9.67a.75.75 0 1 0 1.45.388Zm15.408 3.352a.75.75 0 0 0-.919.53 7.5 7.5 0 0 1-12.548 3.364l-1.902-1.903h3.183a.75.75 0 0 0 0-1.5H2.984a.75.75 0 0 0-.75.75v4.992a.75.75 0 0 0 1.5 0v-3.18l1.9 1.9a9 9 0 0 0 15.059-4.035.75.75 0 0 0-.53-.918Z"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25ZM4.5 12a7.5 7.5 0 0 1 .222-1.81a19.32 19.32 0 0 0 3.797.617A19.5 19.5 0 0 0 8.625 12c0 .398.034.788.094 1.193a19.32 19.32 0 0 0-3.797.617A7.5 7.5 0 0 1 4.5 12Zm.92 3.314c.31-.057.624-.107.943-.151a16.78 16.78 0 0 0 1.713 3.514A7.52 7.52 0 0 1 5.42 15.314Zm2.873-7.94a16.78 16.78 0 0 1 1.713-3.514A7.52 7.52 0 0 0 5.42 7.374c.31.057.624.107.943.151Zm6.394 6.78a17.93 17.93 0 0 1-3.374 0 17.69 17.69 0 0 1-.105-1.96c0-.66.037-1.314.106-1.96a17.93 17.93 0 0 1 3.373 0c.069.646.106 1.3.106 1.96 0 .66-.037 1.314-.106 1.96Zm1.45.262c.319.044.633.094.943.151a7.52 7.52 0 0 1-2.656 3.363 16.78 16.78 0 0 0 1.713-3.514Zm.943-7.04c-.31.057-.624.107-.943.151a16.78 16.78 0 0 0-1.713-3.514 7.52 7.52 0 0 1 2.656 3.363ZM12 4.51c.642.972 1.187 2.07 1.6 3.27a18.5 18.5 0 0 1-3.2 0c.413-1.2.958-2.298 1.6-3.27Zm0 14.98a16.9 16.9 0 0 1-1.6-3.27 18.5 18.5 0 0 1 3.2 0 16.9 16.9 0 0 1-1.6 3.27Zm-3.794-1.082A16.78 16.78 0 0 1 6.493 15c.319-.057.633-.107.943-.151a16.78 16.78 0 0 0 1.713 3.514l-.943.045Zm6.55-9.408c.319-.044.633-.094.943-.151a7.52 7.52 0 0 0-2.656-3.363c.671 1.13 1.222 2.345 1.713 3.514ZM19.5 12a7.5 7.5 0 0 1-.222 1.81a19.32 19.32 0 0 0-3.797-.617c.06-.405.094-.795.094-1.193 0-.398-.034-.788-.094-1.193a19.32 19.32 0 0 0 3.797-.617A7.5 7.5 0 0 1 19.5 12Z"/></symbol><symbol id="i-check-square" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5.25 4.5h13.5A2.25 2.25 0 0 1 21 6.75v10.5A2.25 2.25 0 0 1 18.75 19.5H5.25A2.25 2.25 0 0 1 3 17.25V6.75A2.25 2.25 0 0 1 5.25 4.5Zm3.09 8.03a.75.75 0 0 1 1.06-1.06l1.89 1.89 4.56-4.56a.75.75 0 1 1 1.06 1.06l-5.09 5.09a.75.75 0 0 1-1.06 0l-2.42-2.42Z"/></symbol><symbol id="i-document-text" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6.75 3A2.25 2.25 0 0 0 4.5 5.25v13.5A2.25 2.25 0 0 0 6.75 21h10.5A2.25 2.25 0 0 0 19.5 18.75V8.56a2.25 2.25 0 0 0-.659-1.591l-3.81-3.81A2.25 2.25 0 0 0 13.44 2.5H6.75Zm1.5 8.25a.75.75 0 0 1 .75-.75h6a.75.75 0 0 1 0 1.5h-6a.75.75 0 0 1-.75-.75ZM8.25 14.25a.75.75 0 0 1 .75-.75h6a.75.75 0 0 1 0 1.5h-6a.75.75 0 0 1-.75-.75Zm0 3h3.5a.75.75 0 0 1 0 1.5h-3.5a.75.75 0 0 1 0-1.5Z"/></symbol><symbol id="i-news-file" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5.625 1.5c-1.036 0-1.875.84-1.875 1.875v17.25c0 1.035.84 1.875 1.875 1.875h12.75c1.035 0 1.875-.84 1.875-1.875V12.75A3.75 3.75 0 0 0 16.5 9h-1.875a1.875 1.875 0 0 1-1.875-1.875V5.25A3.75 3.75 0 0 0 9 1.5H5.625ZM7.5 15a.75.75 0 0 1 .75-.75h7.5a.75.75 0 0 1 0 1.5h-7.5A.75.75 0 0 1 7.5 15Zm.75 2.25a.75.75 0 0 0 0 1.5H12a.75.75 0 0 0 0-1.5H8.25Z"/></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path fill-rule="evenodd" transform="rotate(-90 12 12)" d="M12.53 16.28a.75.75 0 0 1-1.06 0l-7.5-7.5a.75.75 0 1 1 1.06-1.06L12 14.69l6.97-6.97a.75.75 0 1 1 1.06 1.06l-7.5 7.5Z"/></symbol></svg>
 
-  <!-- NAV -->
-  <nav>
-    <div class="nav-logo">
-      <img src="https://raw.githubusercontent.com/Kodo-IDE/Kodo/main/kodo_logo.png" alt="Kodo logo" />
+  <header class="topbar">
+    <a class="brand" href="#top">
+      <img src="kodo-logo.png" alt="Kodo logo" />
       Kodo
+      <span class="brand-tag">IDE</span>
+    </a>
+
+    <div class="topbar-actions">
+      <a class="statusitem" href="#features">Features</a>
+      <a class="statusitem optional" href="#screenshots">Screenshots</a>
+      <a class="statusitem optional" href="#extensions">Extensions</a>
+      <a class="statusitem optional" href="#install">Install</a>
+      <a class="statusitem keep" href="https://discord.gg/cUQ6C88Z9C" target="_blank" rel="noopener">Discord</a>
+      <a class="btn btn-secondary btn-mini" href="https://github.com/Kodo-IDE/Kodo" target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-github"></use></svg>GitHub</a>
     </div>
-    <ul class="nav-links">
-      <li><a href="#features">Features</a></li>
-      <li><a href="#screenshots">Screenshots</a></li>
-      <li><a href="#extensions">Extensions</a></li>
-      <li><a href="#install">Install</a></li>
-      <li><a href="https://github.com/Kodo-IDE/Kodo" target="_blank">GitHub</a></li>
-      <li><a href="https://discord.gg/cUQ6C88Z9C" target="_blank">Discord</a></li>
-    </ul>
-    <div class="nav-right">
-      <span class="version-badge" id="version-badge">latest</span>
-    </div>
-  </nav>
+  </header>
 
-  <!-- HERO -->
-  <section class="hero">
-    <p class="hero-tag">FOSS IDE</p>
-    <h1 class="fade-in">Code fast.<br>Stay <span>light.</span></h1>
-    <p class="fade-in">Kodo is a fast, lightweight code editor built by KerbalMissile and SS-YYC. Available on Windows and Linux (x64 / ARM64). Open a folder, split your editor, review your Git changes, and keep moving with the command palette, minimap, project-aware file icons, language support, Build/Run, and a built-in terminal.</p>
-    <div class="hero-buttons">
-      <a class="btn btn-primary" id="download-btn" href="#" onclick="return false;">
-        Download
-      </a>
-      <a class="btn btn-secondary" href="https://github.com/Kodo-IDE/Kodo" target="_blank">
-        View on GitHub
-      </a>
-      <a class="btn btn-secondary" href="https://discord.gg/cUQ6C88Z9C" target="_blank">
-        Join Discord
-      </a>
-    </div>
-  </section>
+  <aside class="rail" aria-label="Sections">
+    <a class="railbtn active" href="#top" aria-label="Top"><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg></a>
+    <a class="railbtn" href="#features" aria-label="Features"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg></a>
+    <a class="railbtn" href="#screenshots" aria-label="Screenshots"><svg class="icon" aria-hidden="true"><use href="#i-atlas"></use></svg></a>
+    <a class="railbtn" href="#extensions" aria-label="Extensions"><svg class="icon" aria-hidden="true"><use href="#i-puzzle-piece"></use></svg></a>
+    <a class="railbtn" href="#install" aria-label="Install"><svg class="icon" aria-hidden="true"><use href="#i-arrow-down-tray"></use></svg></a>
+    <span class="rail-spacer"></span>
+    <a class="railbtn" href="https://github.com/Kodo-IDE/Kodo" target="_blank" rel="noopener" aria-label="GitHub"><svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg></a>
+    <a class="railbtn" href="https://discord.gg/cUQ6C88Z9C" target="_blank" rel="noopener" aria-label="Discord"><svg class="icon" aria-hidden="true"><use href="#i-discord"></use></svg></a>
+  </aside>
 
-  <hr class="divider" />
+  <main id="top">
 
-  <!-- FEATURES -->
-  <section class="section" id="features">
-    <p class="section-label">What you get</p>
-    <h2>Built for quick starts and steady flow</h2>
-    <div class="features-grid">
-        <div class="feature">
-        <div class="feature-icon">//</div>
-        <h3>Insight</h3>
-        <p>Kodo's smart assistant - powered by .kox extensions - predicts code, highlights unused code, and detects errors. Supported extensions can also add language-server completion, diagnostics, and hover info.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">[]</div>
-        <h3>Marketplace + Local Extensions</h3>
-        <p>Browse languages, themes, and compilers inside the app, or drop in your own .kox files. Plugins can add UI and register commands in the command palette.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">⌘</div>
-        <h3>Command Palette</h3>
-        <p>Find files, run editor commands, jump to lines and symbols, and call commands contributed by plugins.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">↔</div>
-        <h3>Split Editor</h3>
-        <p>Keep two files open side by side with separate editor groups and pane-aware tabs.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">⌁</div>
-        <h3>Native Git</h3>
-        <p>Review and manage repository changes from Kodo's Git Source Control integration. Turn it on or off in Integrations Settings.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">▤</div>
-        <h3>Editor Minimap</h3>
-        <p>See a compact map of your file and scroll through it to move around quickly.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">&#x25BA;</div>
-        <h3>Build / Run</h3>
-        <p>Compile and run your project with one click. Specify custom commands or link batch scripts via the dropdown - compilers on your system are picked up automatically.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">&#x25A1;</div>
-        <h3>Clean Workspace</h3>
-        <p>Folders, a resizable file explorer, recent files, and tab restore in an interface that stays out of the way. The file tree updates automatically when files change outside Kodo.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">&#x2318;</div>
-        <h3>Editing Quality-of-Life</h3>
-        <p>Customizable keybinds, a built-in colour picker, overhauled find/search (file, project-wide, by name), autosave, and expanded right-click menus across the editor, tabs, and terminal.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">~</div>
-        <h3>Built-In Extras</h3>
-        <p>Themes, an embedded terminal, optional Discord Rich Presence, and a Performance Mode that debounces searches and disables heavy panels when you need speed.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">&#x27F3;</div>
-        <h3>Background Auto-Updates</h3>
-        <p>Kodo checks GitHub releases on its own and keeps both the editor and your installed extensions up to date without getting in your way.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">&#x25A3;</div>
-        <h3>Linux Support</h3>
-        <p>Native Linux builds for x64 and ARM64 with proper terminal support via Unix PTYs, plus a cross-platform updater.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">&#x25C9;</div>
-        <h3>Privacy by Default</h3>
-        <p>No accounts, and anonymous usage analytics stay off unless you opt in - Kodo asks once and never tracks silently.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">&#x1F4C1;</div>
-        <h3>Smart File Icons</h3>
-        <p>Project markers, Git files, READMEs, licenses, and config files all get their own Explorer labels. Extensions can declare their own icon labels too.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">&#x2603;</div>
-        <h3>Announcement Banners</h3>
-        <p>Real-time banners above the editor from the Kodo devs, with an optional action button when there is somewhere to go.</p>
-      </div>
-      <div class="feature">
-        <div class="feature-icon">&#x25EB;</div>
-        <h3>A Unified Interface</h3>
-        <p>Every surface of Kodo shares one token system - unified dialogs, matching icons, grouped settings, and subtle micro-animations.</p>
-      </div>
-    </div>
-  </section>
+    <section class="hero">
+      <div class="wrap">
+        <p class="hero-tag">FOSS IDE</p>
+        <h1>Code fast.<br>Stay <span>light.</span></h1>
+        <p class="hero-lede">Kodo is a fast, lightweight code editor built by KerbalMissile and SS-YYC. Available on Windows and Linux (x64 / ARM64). Open a folder, split your editor, review your Git changes, and keep moving with the command palette, Quick Actions, sticky scroll, bookmarks, the minimap, project-aware file icons, language support, Build/Run, and a built-in terminal.</p>
+        <div class="hero-buttons">
+          <a class="btn btn-primary" id="download-btn" href="https://github.com/Kodo-IDE/Kodo/releases/latest">
+            Download
+          </a>
+          <button class="btn btn-secondary" type="button" id="downloads-toggle" aria-expanded="false" aria-controls="downloads">
+            All downloads
+            <svg class="icon icon-sm downloads-caret" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+          </button>
+          <a class="btn" href="https://github.com/Kodo-IDE/Kodo" target="_blank" rel="noopener">
+            View on GitHub
+          </a>
+          <a class="btn btn-secondary" href="https://discord.gg/cUQ6C88Z9C" target="_blank" rel="noopener">
+            Join Discord
+          </a>
+        </div>
 
-
-  <!-- SCREENSHOTS -->
-  <section class="screenshots-section" id="screenshots">
-    <p class="section-label">Screenshots</p>
-    <h2 style="font-size:32px;font-weight:600;letter-spacing:-1px;margin-bottom:0;color:var(--text)">See it in action</h2>
-    <div class="carousel-wrapper">
-      <div class="carousel-track-outer">
-        <div class="carousel-track" id="carouselTrack">
-          <div class="carousel-slide">
-            <img src="assets/screenshots/home.png" alt="Kodo Welcome Screen" draggable="false" />
+        <div class="downloads" id="downloads" hidden>
+          <div class="downloads-head">
+            <span class="dialog-title">All downloads</span>
+            <span class="tag" id="downloads-version">latest</span>
+            <button class="downloads-close" type="button" id="downloads-close" aria-label="Close">&#215;</button>
           </div>
-          <div class="carousel-slide">
-            <img src="assets/screenshots/editor.png" alt="Kodo Editor with Terminal" draggable="false" />
+          <div id="downloads-list">
+            <p class="downloads-empty">Loading installers...</p>
           </div>
-          <div class="carousel-slide">
-            <img src="assets/screenshots/extensions.png" alt="Kodo Extensions Marketplace" draggable="false" />
+          <div class="downloads-foot">
+            <span class="downloads-note">Every installer for the latest release.</span>
+            <a class="btn btn-secondary btn-mini" href="https://github.com/Kodo-IDE/Kodo/releases" target="_blank" rel="noopener">Older versions</a>
+          </div>
+        </div>
+
+        <div class="hero-meta">
+          <span class="statusitem mono">Windows x64</span>
+          <span class="statusitem mono">Linux x64 / ARM64</span>
+          <span class="statusitem mono">GPL-3.0</span>
+          <span class="statusitem mono">No accounts</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap"><hr class="divider" /></div>
+
+    <section id="features">
+      <div class="wrap">
+        <p class="section-label">What you get</p>
+        <h2>Built for quick starts and steady flow</h2>
+
+        <div class="settings-layout">
+          <nav class="settings-nav" aria-label="Feature groups">
+            <a class="active" href="#group-editor">Editor <span class="nav-count">06</span></a>
+            <a href="#group-intelligence">Intelligence <span class="nav-count">04</span></a>
+            <a href="#group-workspace">Workspace <span class="nav-count">04</span></a>
+            <a href="#group-platform">Platform <span class="nav-count">07</span></a>
+          </nav>
+
+          <div class="settings-cards">
+
+            <div class="card" id="group-editor">
+              <div class="card-head">
+                <span class="group-header">Editor</span>
+                <span class="group-meta">6 items</span>
+              </div>
+
+              <div class="row">
+                <div class="row-icon"><svg class="icon" aria-hidden="true"><use href="#i-keyboard"></use></svg></div>
+                <div class="row-body">
+                  <div class="row-title">Editing Quality-of-Life</div>
+                  <p class="row-desc">Customizable keybinds, a built-in colour picker, overhauled find/search (file, project-wide, by name), undo and redo in the toolbar, an adaptive clipboard menu, autosave, and expanded right-click menus across the editor, tabs, and terminal.</p>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="row-icon"><svg class="icon" aria-hidden="true"><use href="#i-square"></use></svg></div>
+                <div class="row-body">
+                  <div class="row-title">Split Editor</div>
+                  <p class="row-desc">Keep two files open side by side with separate editor groups and pane-aware tabs.</p>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="row-icon"><svg class="icon" aria-hidden="true"><use href="#i-document-symbols"></use></svg></div>
+                <div class="row-body">
+                  <div class="row-title">Editor Minimap</div>
+                  <p class="row-desc">See a compact map of your file and scroll through it to move around quickly. Bookmarks are marked on it too.</p>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="row-icon"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg></div>
+                <div class="row-body">
+                  <div class="row-title">Sticky Scroll <span class="tag">Editor Settings</span></div>
+                  <p class="row-desc">Nested classes, methods, and other structures stay pinned at the top of the editor while you scroll, keeping their syntax highlighting. Click a pinned line to jump to it.</p>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="row-icon"><svg class="icon" aria-hidden="true"><use href="#i-toggle-bookmark"></use></svg></div>
+                <div class="row-body">
+                  <div class="row-title">Bookmarks <span class="tag">Ctrl + Alt + B</span></div>
+                  <p class="row-desc">Bookmark a line from its line number or with Ctrl + Alt + B, label and manage them in the Bookmarks panel (Ctrl + Shift + B), jump across files, and see them marked on the minimap.</p>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="row-icon"><svg class="icon" aria-hidden="true"><use href="#i-signature-help"></use></svg></div>
+                <div class="row-body">
+                  <div class="row-title">Language Smarts</div>
+                  <p class="row-desc">Signature Help at the caret, hover documentation, inlay hints, document symbols, diagnostics, and language-server status in the status bar - driven by the extensions you install.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" id="group-intelligence">
+              <div class="card-head">
+                <span class="group-header">Intelligence</span>
+                <span class="group-meta">4 items</span>
+              </div>
+
+              <div class="row">
+                <div class="row-icon"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg></div>
+                <div class="row-body">
+                  <div class="row-title">Insight</div>
+                  <p class="row-desc">Kodo's smart assistant - powered by .kox extensions - predicts code, highlights unused code, and detects errors. Language-server support adds completion, diagnostics, hover info, and Signature Help, while on-device learning orders Quick Actions and palette results around what you actually use.</p>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="row-icon"><svg class="icon" aria-hidden="true"><use href="#i-quick-fix"></use></svg></div>
+                <div class="row-body">
+                  <div class="row-title">Quick Actions <span class="tag">Ctrl + .</span></div>
+                  <p class="row-desc">An Activity Bar section with up to three actions that fit what you are doing right now. Press Ctrl + . to run the highest-ranked one.</p>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="row-icon"><svg class="icon" aria-hidden="true"><use href="#i-command-line"></use></svg></div>
+                <div class="row-body">
+                  <div class="row-title">Command Palette</div>
+                  <p class="row-desc">Find files, run editor commands, jump to lines and symbols, and call commands contributed by plugins. Results are ranked from your own queries and picks over time, and that learning can be switched off in Settings.</p>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="row-icon"><svg class="icon" aria-hidden="true"><use href="#i-gear"></use></svg></div>
+                <div class="row-body">
+                  <div class="row-title">Personalization Dashboard <span class="tag tag-accent">On-device</span></div>
+                  <p class="row-desc">Kodo learns on your device which actions you reach for and how you search. Settings - Insight shows what was learned, lets you remove individual preferences, and can reset or disable it at any time.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" id="group-workspace">
+              <div class="card-head">
+                <span class="group-header">Workspace</span>
+                <span class="group-meta">4 items</span>
+              </div>
+
+              <div class="row">
+                <div class="row-icon"><svg class="icon" aria-hidden="true"><use href="#i-folder"></use></svg></div>
+                <div class="row-body">
+                  <div class="row-title">Clean Workspace</div>
+                  <p class="row-desc">Folders, a resizable file explorer, recent files, and tab restore in an interface that stays out of the way. The file tree updates automatically when files change outside Kodo.</p>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="row-icon"><svg class="icon" aria-hidden="true"><use href="#i-branch"></use></svg></div>
+                <div class="row-body">
+                  <div class="row-title">Native Git</div>
+                  <p class="row-desc">Review and manage repository changes from Kodo's Git Source Control integration. Turn it on or off in Integrations Settings.</p>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="row-icon"><svg class="icon" aria-hidden="true"><use href="#i-symbol-function"></use></svg></div>
+                <div class="row-body">
+                  <div class="row-title">Build / Run</div>
+                  <p class="row-desc">Compile and run your project with one click. Specify custom commands or link batch scripts via the dropdown - compilers on your system are picked up automatically.</p>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="row-icon"><svg class="icon" aria-hidden="true"><use href="#i-archive-box"></use></svg></div>
+                <div class="row-body">
+                  <div class="row-title">Marketplace + Local Extensions</div>
+                  <p class="row-desc">Browse languages, themes, and compilers inside the app, or drop in your own .kox files. Plugins can add UI and register commands in the command palette.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" id="group-platform">
+              <div class="card-head">
+                <span class="group-header">Platform</span>
+                <span class="group-meta">7 items</span>
+              </div>
+
+              <div class="row">
+                <div class="row-icon"><svg class="icon" aria-hidden="true"><use href="#i-droplet"></use></svg></div>
+                <div class="row-body">
+                  <div class="row-title">Built-In Extras</div>
+                  <p class="row-desc">Themes with an opt-in Fluent2 theme engine (beta) and a composition rendering option, an embedded terminal, optional Discord Rich Presence, and a Performance Mode that debounces searches and disables heavy panels when you need speed.</p>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="row-icon"><svg class="icon" aria-hidden="true"><use href="#i-arrow-path"></use></svg></div>
+                <div class="row-body">
+                  <div class="row-title">Background Auto-Updates</div>
+                  <p class="row-desc">Kodo checks GitHub releases on its own and keeps both the editor and your installed extensions up to date without getting in your way.</p>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="row-icon"><svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg></div>
+                <div class="row-body">
+                  <div class="row-title">Linux Support</div>
+                  <p class="row-desc">Native Linux builds for x64 and ARM64 with proper terminal support via Unix PTYs, plus a cross-platform updater.</p>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="row-icon"><svg class="icon" aria-hidden="true"><use href="#i-check-square"></use></svg></div>
+                <div class="row-body">
+                  <div class="row-title">Privacy by Default</div>
+                  <p class="row-desc">No accounts, and anonymous usage analytics stay off unless you opt in - Kodo asks once and never tracks silently. Insight learning and Quick Actions personalization are computed and kept on your device.</p>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="row-icon"><svg class="icon" aria-hidden="true"><use href="#i-document-text"></use></svg></div>
+                <div class="row-body">
+                  <div class="row-title">Smart File Icons</div>
+                  <p class="row-desc">Project markers, Git files, READMEs, licenses, and config files all get their own Explorer labels. Extensions can declare their own icon labels too.</p>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="row-icon"><svg class="icon" aria-hidden="true"><use href="#i-news-file"></use></svg></div>
+                <div class="row-body">
+                  <div class="row-title">Announcement Banners</div>
+                  <p class="row-desc">Real-time banners above the editor from the Kodo devs, with an optional action button when there is somewhere to go.</p>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="row-icon"><svg class="icon" aria-hidden="true"><use href="#i-atlas"></use></svg></div>
+                <div class="row-body">
+                  <div class="row-title">A Unified Interface</div>
+                  <p class="row-desc">Every surface of Kodo shares one token system - unified dialogs, pressed depth on buttons, matching icons, settings grouped into subsections, and subtle micro-animations.</p>
+                </div>
+              </div>
+            </div>
+
           </div>
         </div>
       </div>
-      <div class="carousel-controls">
-        <button class="carousel-btn" id="carouselPrev" aria-label="Previous">&#8592;</button>
-        <div class="carousel-dots" id="carouselDots">
-          <div class="carousel-dot active" data-idx="0"></div>
-          <div class="carousel-dot" data-idx="1"></div>
-          <div class="carousel-dot" data-idx="2"></div>
-        </div>
-        <span class="carousel-caption" id="carouselCaption">Welcome Screen</span>
-        <button class="carousel-btn" id="carouselNext" aria-label="Next">&#8594;</button>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <hr class="divider" />
+    <div class="wrap"><hr class="divider" /></div>
 
-  <!-- EXTENSIONS -->
-  <div class="ext-section" id="extensions">
-    <div class="ext-inner">
-      <div>
-        <p class="section-label">Extensions</p>
-        <h2>Language support and themes that fit your stack</h2>
-        <p>Kodo loads syntax highlighting, themes, compilers, and UI integrations through <code>.kox</code> extensions. Language extensions can provide language intelligence and connect to language servers; plugins can add UI and register commands that appear in Kodo's command palette.</p>
-        <a class="btn btn-secondary" href="https://github.com/Kodo-IDE/Kodo-Extensions/tree/main/Indexs" target="_blank">Browse official extensions</a>
-      </div>
-      <div class="dialog-card">
-        <div class="dialog-header">
-          <span class="dialog-pill"></span>
-          <span class="dialog-title">Install Extensions</span>
+    <section id="screenshots">
+      <div class="wrap">
+        <p class="section-label">Screenshots</p>
+        <h2>See it in action</h2>
+
+        <div class="panel">
+          <div class="carousel-wrapper">
+            <div class="carousel-track-outer">
+              <div class="carousel-track" id="carouselTrack">
+                <div class="carousel-slide">
+                  <img src="assets/screenshots/home.png" alt="Kodo Welcome Screen" draggable="false" />
+                </div>
+                <div class="carousel-slide">
+                  <img src="assets/screenshots/editor.png" alt="Kodo Editor with Terminal" draggable="false" />
+                </div>
+                <div class="carousel-slide">
+                  <img src="assets/screenshots/extensions.png" alt="Kodo Extensions Marketplace" draggable="false" />
+                </div>
+              </div>
+            </div>
+            <div class="panel-foot">
+              <div class="carousel-controls">
+                <button class="carousel-btn" id="carouselPrev" aria-label="Previous"><svg class="icon icon-sm icon-flip" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
+                <div class="carousel-dots" id="carouselDots">
+                  <button class="carousel-dot active" data-idx="0" aria-label="Welcome Screen"></button>
+                  <button class="carousel-dot" data-idx="1" aria-label="Editor + Terminal"></button>
+                  <button class="carousel-dot" data-idx="2" aria-label="Extensions Marketplace"></button>
+                </div>
+                <button class="carousel-btn" id="carouselNext" aria-label="Next"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
+              </div>
+              <span class="carousel-caption" id="carouselCaption">Welcome Screen</span>
+            </div>
+          </div>
         </div>
-        <p class="dialog-body">Language support adds highlighting, Insight predictions, and build detection for covered files. Language extensions can also ship <code>LangRules.cs</code> for custom intelligence.</p>
-        <div class="code-block">
+      </div>
+    </section>
+
+    <div class="ext-section" id="extensions">
+      <div class="wrap">
+        <div class="ext-inner">
+          <div>
+            <p class="section-label">Extensions</p>
+            <h2>Language support and themes that fit your stack</h2>
+            <p>Kodo loads syntax highlighting, themes, compilers, and UI integrations through <code>.kox</code> extensions. Language extensions can provide language intelligence and connect to language servers; plugins can add UI and register commands that appear in Kodo's command palette.</p>
+            <a class="btn btn-secondary" href="https://github.com/Kodo-IDE/Kodo-Extensions/tree/main/Indexs" target="_blank" rel="noopener">Browse official extensions</a>
+          </div>
+
+          <div class="dialog-card">
+            <div class="dialog-header">
+              <span class="dialog-pill"></span>
+              <span class="dialog-title">Install Extensions</span>
+            </div>
+            <p class="dialog-body">Language support adds highlighting, Insight predictions, and build detection for covered files. Language extensions can also ship <code>LangRules.cs</code> for custom intelligence.</p>
+            <div class="code-block">
 <span class="c-com">// manifest.json inside a .kox file</span>
 {
   <span class="c-key">"name"</span>: <span class="c-str">"C#"</span>,
@@ -1132,86 +1867,103 @@
   ],
   <span class="c-key">"version"</span>: <span class="c-val">"1.0.0"</span>
 }
-        </div>
-        <hr class="dialog-divider" />
-        <div class="dialog-actions">
-          <a class="btn" href="https://github.com/Kodo-IDE/Kodo-Extensions" target="_blank">Cancel</a>
-          <a class="btn btn-primary" href="https://github.com/Kodo-IDE/Kodo-Extensions/tree/main/Indexs" target="_blank">Kodo Marketplace</a>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- INSTALL -->
-  <section class="install-strip" id="install">
-    <p class="section-label">Get started</p>
-    <h2>Up and running in a few minutes</h2>
-    <div class="steps">
-      <div class="step">
-        <span class="step-num">01</span>
-        <div class="step-text">
-          <strong>Download for your platform</strong>
-          <span>Grab the latest release from GitHub. Kodo is available for <strong>Windows x64</strong> and <strong>Linux x64 / ARM64</strong>.</span>
-        </div>
-      </div>
-      <div class="step">
-        <span class="step-num">02</span>
-        <div class="step-text">
-          <strong>Windows: run the installer</strong>
-          <span>Run the <code>.exe</code> installer and follow the prompts.</span>
-        </div>
-      </div>
-      <div class="step">
-        <span class="step-num">03</span>
-        <div class="step-text">
-          <strong>Linux: extract and launch</strong>
-          <span>Extract the <code>.tar.gz</code> archive, or use the <code>.AppImage</code> / <code>.deb</code> package. Launch the included <code>Kodo</code> executable.</span>
-        </div>
-      </div>
-      <div class="step">
-        <span class="step-num">04</span>
-        <div class="step-text">
-          <strong>Add your stack</strong>
-          <span>Open the marketplace to install language support and themes, or drop in your own <code>.kox</code> extensions.</span>
-        </div>
-      </div>
-      <div class="step">
-        <span class="step-num">05</span>
-        <div class="step-text">
-          <strong>Open a folder and start coding</strong>
-          <span>Use the file explorer, tabs, autosave, and terminal to settle into your normal workflow right away.</span>
+            </div>
+            <hr class="dialog-divider" />
+            <div class="dialog-actions">
+              <a class="btn btn-secondary btn-mini" href="https://github.com/Kodo-IDE/Kodo-Extensions" target="_blank" rel="noopener">Cancel</a>
+              <a class="btn btn-primary btn-mini" href="https://github.com/Kodo-IDE/Kodo-Extensions/tree/main/Indexs" target="_blank" rel="noopener">Kodo Marketplace</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
-  </section>
 
-  <!-- FOOTER -->
-  <footer>
-    <div class="footer-left">
-      <img src="https://raw.githubusercontent.com/Kodo-IDE/Kodo/main/kodo_logo.png" alt="" />
-      © 2026 Kodo-IDE. Licensed under the GNU GPL-v3.0
-    </div>
-    <ul class="footer-links">
-      <li class="footer-guide" aria-hidden="true"></li>
-      <li><a href="https://github.com/Kodo-IDE/Kodo" target="_blank">GitHub</a></li>
-      <li><a href="https://discord.gg/cUQ6C88Z9C" target="_blank">Discord</a></li>
-      <li><a href="https://github.com/Kodo-IDE/Kodo/releases" target="_blank">Releases</a></li>
-      <li><a href="https://github.com/Kodo-IDE/Kodo/blob/main/LICENSE" target="_blank">License</a></li>
-      <li><a href="https://github.com/Kodo-IDE/Kodo/issues" target="_blank">Issues</a></li>
-    </ul>
-  </footer>
+    <section id="install">
+      <div class="wrap">
+        <p class="section-label">Get started</p>
+        <h2>Up and running in a few minutes</h2>
+        <ol class="steps">
+          <li class="step">
+            <span class="step-num" aria-hidden="true">01</span>
+            <div class="step-text">
+              <div class="step-title"><strong>Download for your platform</strong><span class="tag">Windows &#183; Linux</span></div>
+              <span>Kodo ships for <strong>Windows x64</strong> and <strong>Linux x64 / ARM64</strong>. The download button picks the right build for your system, and every installer is listed on the <a class="inline-link" href="https://github.com/Kodo-IDE/Kodo/releases" target="_blank" rel="noopener">releases page</a>.</span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">02</span>
+            <div class="step-text">
+              <div class="step-title"><strong>Windows: install or stay portable</strong><span class="tag">.exe &#183; .zip</span></div>
+              <span>Run the <code>.exe</code> installer and follow the prompts, or unzip the portable <code>.zip</code> and launch <code>Kodo.exe</code> from the folder - no installation or admin rights needed.</span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">03</span>
+            <div class="step-text">
+              <div class="step-title"><strong>Linux: pick your format</strong><span class="tag">AppImage &#183; deb &#183; tar.gz</span></div>
+              <span>Make the <code>.AppImage</code> executable with <code>chmod +x</code> and run it, install the <code>.deb</code> with your package manager, or extract the <code>.tar.gz</code> and run the bundled <code>Kodo</code> executable.</span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">04</span>
+            <div class="step-text">
+              <div class="step-title"><strong>Add your stack</strong><span class="tag">.kox</span></div>
+              <span>Install language support, compilers, and themes from the marketplace, or drop your own <code>.kox</code> extensions in - plugins can add UI and register their own commands.</span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">05</span>
+            <div class="step-text">
+              <div class="step-title"><strong>Open a folder and start coding</strong></div>
+              <span>The explorer, split editor, minimap, autosave, and terminal are ready with no project setup, and <code>Ctrl + .</code> runs the Quick Action that fits what you are doing.</span>
+            </div>
+          </li>
+        </ol>
+        <p class="steps-note">Every release ships SHA-256 checksums - compare the <code>.sha256</code> file with <code>sha256sum</code> on Linux or <code>Get-FileHash</code> on Windows before you run the download.</p>
+      </div>
+    </section>
 
-  <!-- LAUNCH BADGES -->
-  <div class="badge-strip">
-    <a class="badge-link" href="https://shipboost.io" data-shipboost-badge="free-launch" target="_blank" rel="noopener">
-      <img src="https://shipboost.io/ShipBoost-Badge/ShipBoost-Dark-Badge.svg" alt="Launching soon on ShipBoost" />
-    </a>
-    <a class="badge-link" href="https://peerpush.com/p/kodo" target="_blank" rel="noopener">
-      <img src="https://peerpush.com/p/kodo/badge.png" alt="Kodo on PeerPush" />
-    </a>
-    <a class="badge-link" href="https://www.producthunt.com/products/kodo-6?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-kodo-6" target="_blank" rel="noopener noreferrer">
-      <img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1243229&amp;theme=dark" alt="Kodo - Lightweight, modular, FOSS code editor and IDE. | Product Hunt" />
-    </a>
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <img src="kodo-logo.png" alt="" />
+            &copy; 2026 Kodo-IDE. Built by KerbalMissile and SS-YYC.
+          </div>
+          <ul class="footer-links">
+            <li><a href="https://github.com/Kodo-IDE/Kodo" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://discord.gg/cUQ6C88Z9C" target="_blank" rel="noopener">Discord</a></li>
+            <li><a href="https://github.com/Kodo-IDE/Kodo/releases" target="_blank" rel="noopener">Releases</a></li>
+            <li><a href="https://github.com/Kodo-IDE/Kodo/blob/main/LICENSE" target="_blank" rel="noopener">License</a></li>
+            <li><a href="https://github.com/Kodo-IDE/Kodo/issues" target="_blank" rel="noopener">Issues</a></li>
+          </ul>
+        </div>
+
+        <div class="badge-strip">
+          <a class="badge-link" href="https://shipboost.io" data-shipboost-badge="free-launch" target="_blank" rel="noopener">
+            <img src="https://shipboost.io/ShipBoost-Badge/ShipBoost-Dark-Badge.svg" alt="Launching soon on ShipBoost" />
+          </a>
+          <a class="badge-link" href="https://peerpush.com/p/kodo" target="_blank" rel="noopener">
+            <img src="https://peerpush.com/p/kodo/badge.png" alt="Kodo on PeerPush" />
+          </a>
+          <a class="badge-link" href="https://www.producthunt.com/products/kodo-6?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-kodo-6" target="_blank" rel="noopener noreferrer">
+            <img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1243229&amp;theme=dark" alt="Kodo - Lightweight, modular, FOSS code editor and IDE. | Product Hunt" />
+          </a>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+
+  <div class="statusbar">
+    <span class="statusitem mono" id="version-badge">latest</span>
+    <span class="status-dot" aria-hidden="true"></span>
+    <span class="statusitem optional">GPL-3.0</span>
+    <span class="statusitem optional mono">Windows / Linux</span>
+    <span class="status-spacer"></span>
+    <a class="statusitem optional" href="#features">Features</a>
+    <a class="statusitem mono" href="https://github.com/Kodo-IDE/Kodo" target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-github"></use></svg>GitHub</a>
+    <a class="statusitem mono" href="https://discord.gg/cUQ6C88Z9C" target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-discord"></use></svg>Discord</a>
   </div>
 
   <script>
@@ -1247,6 +1999,93 @@
       }
     }
 
+    function formatSize(bytes) {
+      if (!bytes) return '';
+      const mb = bytes / 1048576;
+      return mb >= 1 ? Math.round(mb) + ' MB' : Math.round(bytes / 1024) + ' KB';
+    }
+
+    function describeAsset(asset) {
+      const name = asset.name || '';
+      if (/\.sha256$/i.test(name)) return null;
+      const platform = /windows/i.test(name) ? 'Windows' : /linux/i.test(name) ? 'Linux' : 'Other';
+      const arch = /arm64|aarch64/i.test(name) ? 'ARM64' : /x64|amd64/i.test(name) ? 'x64' : '';
+      let kind = 'Archive';
+      let ext = '';
+      if (/\.exe$/i.test(name)) { kind = 'Installer'; ext = '.exe'; }
+      else if (/\.appimage$/i.test(name)) { kind = 'AppImage'; ext = '.AppImage'; }
+      else if (/\.deb$/i.test(name)) { kind = 'Debian package'; ext = '.deb'; }
+      else if (/\.tar\.gz$/i.test(name)) { kind = 'Portable'; ext = '.tar.gz'; }
+      else if (/\.zip$/i.test(name)) { kind = 'Portable'; ext = '.zip'; }
+      return { platform: platform, arch: arch, kind: kind, ext: ext };
+    }
+
+    function renderDownloads(release) {
+      const list = document.getElementById('downloads-list');
+      const version = document.getElementById('downloads-version');
+      const assets = (release && release.assets) || [];
+      const rows = [];
+      assets.forEach(asset => {
+        const info = describeAsset(asset);
+        if (info) rows.push({ asset: asset, info: info });
+      });
+      version.textContent = (release && release.tag_name) || 'latest';
+      if (rows.length === 0) {
+        list.innerHTML = '<p class="downloads-empty">No installers found for the latest release. <a class="inline-link" href="https://github.com/Kodo-IDE/Kodo/releases" target="_blank" rel="noopener">Open GitHub releases</a>.</p>';
+        return;
+      }
+      const platformOrder = { Windows: 0, Linux: 1, Other: 2 };
+      const archOrder = { x64: 0, ARM64: 1, '': 2 };
+      const kindOrder = { Installer: 0, AppImage: 1, 'Debian package': 2, Portable: 3, Archive: 4 };
+      const recommended = pickInstaller(release);
+      rows.sort((a, b) =>
+        platformOrder[a.info.platform] - platformOrder[b.info.platform] ||
+        archOrder[a.info.arch] - archOrder[b.info.arch] ||
+        kindOrder[a.info.kind] - kindOrder[b.info.kind]);
+      let html = '';
+      let currentPlatform = '';
+      rows.forEach(row => {
+        if (row.info.platform !== currentPlatform) {
+          currentPlatform = row.info.platform;
+          html += '<div class="download-group">' + currentPlatform + '</div>';
+        }
+        const label = [row.info.arch, row.info.kind].filter(Boolean).join(' \u00b7 ');
+        const meta = [row.info.ext, formatSize(row.asset.size)].filter(Boolean).join(' \u00b7 ');
+        const recommendedRow = recommended && recommended.name === row.asset.name;
+        html += '<a class="download-row" href="' + row.asset.browser_download_url + '">' +
+          '<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-down-tray"></use></svg>' +
+          '<span class="download-name">' + label + (recommendedRow ? '<span class="tag tag-accent">Your platform</span>' : '') + '</span>' +
+          '<span class="download-meta">' + meta + '</span>' +
+          '</a>';
+      });
+      list.innerHTML = html;
+    }
+
+    (function () {
+      const toggle = document.getElementById('downloads-toggle');
+      const panel = document.getElementById('downloads');
+      function setOpen(open) {
+        panel.hidden = !open;
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggle.classList.toggle('is-open', open);
+      }
+      toggle.addEventListener('click', () => setOpen(panel.hidden));
+      document.getElementById('downloads-close').addEventListener('click', () => {
+        setOpen(false);
+        toggle.focus();
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !panel.hidden) {
+          setOpen(false);
+          toggle.focus();
+        }
+      });
+      document.addEventListener('click', event => {
+        if (panel.hidden || panel.contains(event.target) || toggle.contains(event.target)) return;
+        setOpen(false);
+      });
+    })();
+
     fetch('https://api.github.com/repos/Kodo-IDE/Kodo/releases')
       .then(r => r.json())
       .then(data => {
@@ -1255,13 +2094,16 @@
         if (release && release.tag_name) {
           badge.textContent = release.tag_name;
           badge.style.cursor = 'pointer';
+          badge.title = 'Open the latest release';
           badge.onclick = () => window.open(release.html_url, '_blank');
           attachDownload(release);
+          renderDownloads(release);
         } else {
           badge.textContent = 'latest';
           badge.style.cursor = 'pointer';
           badge.onclick = () => window.open('https://github.com/Kodo-IDE/Kodo/releases', '_blank');
           attachDownload(null);
+          renderDownloads(null);
         }
       })
       .catch(() => {
@@ -1270,9 +2112,9 @@
         badge.style.cursor = 'pointer';
         badge.onclick = () => window.open('https://github.com/Kodo-IDE/Kodo/releases', '_blank');
         attachDownload(null);
+        renderDownloads(null);
       });
 
-    // Carousel
     (function() {
       const track = document.getElementById('carouselTrack');
       const dots = document.querySelectorAll('.carousel-dot');
@@ -1292,7 +2134,6 @@
       document.getElementById('carouselNext').addEventListener('click', () => goTo(current + 1));
       dots.forEach(d => d.addEventListener('click', () => goTo(parseInt(d.dataset.idx))));
 
-      // Touch swipe
       let startX = 0;
       const outer = track.parentElement;
       outer.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
@@ -1301,12 +2142,32 @@
         if (Math.abs(dx) > 40) goTo(dx < 0 ? current + 1 : current - 1);
       }, { passive: true });
 
-      // Auto-advance
-      let timer = setInterval(() => goTo(current + 1), 4000);
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let timer = null;
+
+      function startAutoplay() {
+        clearInterval(timer);
+        timer = null;
+        if (reduceMotion.matches) return;
+        timer = setInterval(() => goTo(current + 1), 4000);
+      }
+
+      startAutoplay();
       outer.addEventListener('mouseenter', () => clearInterval(timer));
-      outer.addEventListener('mouseleave', () => { clearInterval(timer); timer = setInterval(() => goTo(current + 1), 4000); });
+      outer.addEventListener('mouseleave', startAutoplay);
     })();
 
+    (function() {
+      const links = document.querySelectorAll('.settings-nav a');
+      const targets = Array.from(links).map(a => document.querySelector(a.getAttribute('href')));
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id));
+        });
+      }, { rootMargin: '-30% 0px -60% 0px' });
+      targets.forEach(t => t && observer.observe(t));
+    })();
   </script>
 
 </body>
